@@ -1,0 +1,46 @@
+{
+ "updated_at": "2026-12-12T16:54:02+00:00",
+ "seconds": 1135.4,
+ "counts": {
+  "districts": 6,
+  "air_daily": 9546,
+  "weather_daily": 26196,
+  "river_daily": 59052,
+  "water_rs_monthly": 720,
+  "studies": 7,
+  "study_values": 256,
+  "pollution_sources": 0,
+  "model_runs": 3780,
+  "forecasts": 984,
+  "anomalies": 192,
+  "air_regime_daily": 9546,
+  "station_daily": 20747,
+  "station_bias": 270
+ },
+ "ranges": {
+  "air_daily": [
+   "2022-08-04",
+   "2026-12-11"
+  ],
+  "weather_daily": [
+   "2015-01-01",
+   "2026-12-14"
+  ],
+  "river_daily": [
+   "2000-01-01",
+   "2026-12-11"
+  ],
+  "station_daily": [
+   "2000-02-07",
+   "2026-12-11"
+  ],
+  "water_rs_monthly": [
+   "2017-01",
+   "2026-12"
+  ]
+ },
+ "errors": 0,
+ "schema_version": 1,
+ "bytes": 34947072,
+ "bytes_gz": 7601637
+}
