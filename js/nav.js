@@ -355,18 +355,8 @@
 
   /* مراحل البحث الأربع في الرئيسية: بطاقة لكل مرحلة برسمها المتحرك */
   function stagesHTML() {
-    return PATH.map(s => `<li class="stg" style="--hue:${s.hue}">
-      <article class="stg-card">
-        <a class="stg-art" href="#${s.id}" tabindex="-1" aria-hidden="true">${art(s.id)}</a>
-        <div class="stg-body">
-          <span class="stg-n">المرحلة 0${s.n}</span>
-          <h3><a href="#${s.id}">${s.label}</a></h3>
-          <p class="stg-q">${esc(s.q)}</p>
-          <ul class="stg-tools">${s.tools.slice(0, 3).map(t => `<li><a href="#${t}">${ico(TOOLS[t].icon)}<span>${esc(TOOLS[t].label)}</span>${TOOLS[t].isNew ? `<i class="tag-new">جديد</i>` : ""}</a></li>`).join("")}</ul>
-          <a class="stg-all" href="#${s.id}"><span>${s.tools.length > 3 ? `كل أدوات ${s.label} (${s.tools.length})` : `ادخل قسم ${s.label}`}</span>${ico("i-chev")}</a>
-        </div>
-      </article>
-    </li>`).join("");
+    const row = s => `<section class="ix" style="--hue:${s.hue}"><h3><a href="#${s.id}">${s.label}</a></h3><p>${esc(s.q)}</p><ul>${s.tools.filter(t => has(t) && !TOOLS[t].hidden).map(t => `<li><a href="#${t}">${ico(TOOLS[t].icon)}<span>${esc(TOOLS[t].label)}</span></a></li>`).join("")}</ul></section>`;
+    return ["live", "observe", "analyze", "treat", "labs", "studies", "help", "department"].map(id => row(secById(id))).join("");
   }
 
   /* «كل الأدوات»: دليل التطبيق، مرتب على الأقسام، مع فلتر فوري */

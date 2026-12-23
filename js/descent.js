@@ -47,9 +47,11 @@
   }
   function header() {
     const tb = document.getElementById("topbar"); if (!tb) return;
-    const r = root.getBoundingClientRect(), dark = body.dataset.view === "home" && r.bottom > 80 && target < 2.45;
-    tb.classList.toggle("on-dark", dark); tb.classList.toggle("over", body.dataset.view === "home" && r.bottom > 80);
+    const home = body.dataset.view === "home", r = root.getBoundingClientRect(), over = home && r.bottom > 80, lite = target >= 2.5;
+    tb.classList.toggle("on-dark", over && !lite); tb.classList.toggle("on-light", over && lite && target < 4.55); tb.classList.toggle("over", over);
+    root.classList.toggle("lite", lite && target < 4.55 || (lite && !dark)); root.classList.toggle("end", target > 4.6);
   }
+  const dark = document.documentElement.dataset.theme === "dark";
 
   /* ---------- WebGL ---------- */
   let G = null, failed = false;
@@ -92,10 +94,10 @@
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.01, 60); scene.background = new T.Color("#050b1c");
     const E = K.make(1); scene.add(E.group, K.stars(K.small() ? 500 : 1100, 30));
     // دجلة ومحطات الرصد
-    const riv = K.line(ECO.TIGRIS.map(p => K.ll2v(p[0], p[1], 1.0016)), "#7fb0ff", 0); scene.add(riv);
+    const riv = K.line(new T.CatmullRomCurve3(ECO.TIGRIS.map(p => K.ll2v(p[0], p[1], 1.0016))).getPoints(220), "#8fb8ff", 0); scene.add(riv);
     const S = [], tags = [];
     const tag = (txt, cls) => { const e = document.createElement("span"); e.className = "ds-tag " + cls; e.innerHTML = txt; labels.appendChild(e); return e; };
-    ECO.STATIONS.filter(s => ["tikrit", "mosul", "baghdad", "samarra"].includes(s.id)).forEach(s => tags.push({ el: tag(`<i></i>${U.esc(s.name)}`, s.id === "tikrit" ? "is-home" : "is-st"), v: K.ll2v(s.lat, s.lon, 1.002), id: s.id }));
+    ECO.STATIONS.filter(s => ["tikrit", "mosul", "baghdad"].includes(s.id)).forEach(s => tags.push({ el: tag(`<i></i>${U.esc(s.name)}`, s.id === "tikrit" ? "is-home" : "is-st"), v: K.ll2v(s.lat, s.lon, 1.002), id: s.id }));
     K.sats().then(list => {
       const now = Date.now(), dot = new T.SphereGeometry(0.0085, 12, 8);
       list.forEach(s => {
@@ -115,24 +117,24 @@
     };
     const P0 = new T.Vector3(), P1 = new T.Vector3(), A0 = new T.Vector3(), A1 = K.ll2v(TIK[0], TIK[1], 1), tmp = new T.Vector3(); let sec = 0;
     return {
-      scene, cam, size(w, h, sm) { this.sm = sm; this.w = w; this.h = h; shift(cam, w, h, sm, 0.215, 0.2); },
+      scene, cam, size(w, h, sm) { this.sm = sm; this.w = w; this.h = h; shift(cam, w, h, sm, 0.215, 0.215); },
       tick(dt, t, s) {
         E.tick(dt); if (s > 0.25) askPatch();
         if ((sec += dt) > 20) { sec = 0; E.setSun(new Date()); }
         const drift = reduced ? 0 : Math.sin(t * 0.07) * 7;
         const k = ss(0.05, 0.95, s), z = ss(1.05, 1.62, s);
-        P0.copy(K.ll2v(16, 33 + drift, this.sm ? 5.6 : 4.35)); A0.set(0, 0, 0);
+        P0.copy(K.ll2v(16, 33 + drift, this.sm ? 6.3 : 4.35)); A0.set(0, 0, 0);
         P1.copy(K.ll2v(L(17, 33.5, z), L(47, 43.75, z), L(this.sm ? 1.78 : 1.6, 1.035, z)));
         // المسار يمر على الكرة لا داخلها
         const r = L(P0.length(), P1.length(), k); cam.position.copy(P0).normalize().lerp(tmp.copy(P1).normalize(), k).normalize().multiplyScalar(r);
         cam.up.set(0, 1, 0); cam.lookAt(tmp.copy(A0).lerp(A1, ss(0.1, 0.9, s)));
         riv.material.opacity = ss(0.55, 0.95, s) * 0.95; if (pat) pat.material.uniforms.k.value += ((s > 0.35 ? 1 : 0) - pat.material.uniforms.k.value) * Math.min(1, dt * 2);
-        E.u.amb.value = L(0.16, 0.42, ss(0.5, 1, s));
+        E.u.amb.value = L(0.27, 0.46, ss(0.5, 1, s));
         const now = new Date();
         S.forEach(o => { const g = K.geo(o.s.rec, now); if (!g) return; o.v.copy(K.ll2v(g.lat, g.lon, 1 + g.h / K.RE)); o.m.position.copy(o.v); o.m.scale.setScalar(L(1, 0.42, k)); o.ln.material.opacity = L(0.24, 0.4, k) * (1 - z); });
         // الأسماء فوق المشهد
         const show = s < 1.4, put = (el, v, on) => {
-          tmp.copy(v).project(cam); const hid = !on || !show || tmp.z > 1 || Math.abs(tmp.x) > 1.02 || Math.abs(tmp.y) > 1.02 || occluded(v, cam.position);
+          tmp.copy(v).project(cam); const hid = !on || !show || tmp.z > 1 || Math.abs(tmp.x) > 1.02 || (1 - tmp.y) / 2 * this.h < (this.sm ? 120 : 84) || tmp.y < (this.sm ? .12 : -1.02) || occluded(v, cam.position);
           el.style.opacity = hid ? 0 : 1; if (!hid) el.style.transform = `translate(${((tmp.x + 1) / 2 * this.w).toFixed(1)}px, ${((1 - tmp.y) / 2 * this.h).toFixed(1)}px)`;
         };
         S.forEach(o => put(o.el, o.v, s < 1.25)); tags.forEach(o => put(o.el, o.v, o.id === "tikrit" ? s > 0.3 : s > 0.7));
@@ -167,7 +169,7 @@
         const X = x0 - 3 + i, Y = y0 - 3 + j;
         jobs.push(tile(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${Z}/${Y}/${X}.jpg`, i, j).catch(() => tile(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${Y}/${X}`, i, j)).then(() => { got++; }).catch(() => { }));
       }
-      Promise.all(jobs).then(() => { const a = $("#ds-attr"); if (a) a.textContent = got ? "الصورة: Sentinel-2 cloudless 2023، EOX (بيانات Copernicus Sentinel المعدّلة)" : "تعذّر تحميل صورة القمر. تحقّق من الاتصال."; });
+      Promise.all(jobs).then(() => { const a = $("#ds-attr"); if (a) a.textContent = got ? "الصورة: Sentinel-2 cloudless 2023 من EOX (s2maps.eu)، بيانات Copernicus Sentinel معدّلة" : "تعذّر تحميل صورة القمر. تحقّق من الاتصال."; });
     }
     // مركز التقريب: مجرى دجلة شرق المدينة
     const fx = (43.7005 + 180) / 360 * 2 ** Z - (x0 - 3), fl = 34.603 * Math.PI / 180, fy = (1 - Math.log(Math.tan(fl) + 1 / Math.cos(fl)) / Math.PI) / 2 * 2 ** Z - (y0 - 3);
@@ -181,12 +183,12 @@
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 60); scene.background = grad("#dfe8f7", "#f6f8fc");
     scene.add(new T.HemisphereLight("#ffffff", "#b9c8ea", 0.95)); const dl = new T.DirectionalLight("#ffffff", 0.8); dl.position.set(3, 5, 4); scene.add(dl);
     const g = new T.Group(); scene.add(g);
-    const prof = (k, top) => [[0, -2], [0.86 * k, -2], [0.95 * k, -1.9], [0.96 * k, -1.7], [0.96 * k, 0.75], [0.9 * k, 1.05], [0.62 * k, 1.38], [0.42 * k, 1.5], [0.4 * k, top]].map(p => new T.Vector2(p[0], p[1]));
+    const prof = (k, top) => { const a = [[0, -2], [0.8 * k, -2]]; for (let i = 0; i <= 8; i++) { const t = i / 8 * Math.PI / 2; a.push([(0.8 + 0.16 * Math.sin(t)) * k, -1.84 - 0.16 * Math.cos(t)]); } a.push([0.96 * k, 0.62]); for (let i = 1; i <= 22; i++) { const t = i / 22, e = t * t * (3 - 2 * t); a.push([(0.96 - 0.55 * Math.pow(e, 1.15)) * k, 0.62 + 0.92 * Math.sin(t * Math.PI / 2)]); } a.push([0.4 * k, top]); return a.map(p => new T.Vector2(p[0], p[1])); };
     const GV = "varying vec3 n; varying vec3 e; varying vec3 p; void main(){ vec4 m = modelViewMatrix * vec4(position,1.0); n = normalize(normalMatrix * normal); e = normalize(-m.xyz); p = position; gl_Position = projectionMatrix * m; }";
     const glass = side => new T.ShaderMaterial({ transparent: true, depthWrite: false, side, vertexShader: GV, uniforms: {},
       fragmentShader: "precision highp float; varying vec3 n; varying vec3 e; varying vec3 p; void main(){ float d = abs(dot(normalize(n), e)); float f = pow(1.0 - d, 2.2); float s = smoothstep(0.955, 0.99, dot(normalize(n), normalize(vec3(-0.62, 0.32, 0.72)))) + 0.45 * smoothstep(0.96, 0.985, dot(normalize(n), normalize(vec3(0.72, 0.2, 0.66)))); vec3 c = mix(vec3(0.80,0.88,1.0), vec3(0.24,0.38,0.78), f); gl_FragColor = vec4(mix(c, vec3(1.0), clamp(s, 0.0, 1.0)), clamp(0.05 + f * 0.62 + s * 0.8, 0.0, 0.95)); }" });
     const GL = new T.LatheGeometry(prof(1, 1.85), 72), back = new T.Mesh(GL, glass(T.BackSide)), front = new T.Mesh(GL, glass(T.FrontSide)); back.renderOrder = 1; front.renderOrder = 6;
-    const wp = prof(0.94, 1.0).slice(0, 5); wp[4].y = 0.62; wp.push(new T.Vector2(0, 0.62)); wp[0].y = wp[1].y = -1.95;
+    const wp = prof(0.94, 1.0).slice(0, 12); wp.forEach(p => { p.y = Math.max(p.y, -1.95); }); wp[11].y = 0.6; wp.push(new T.Vector2(0, 0.62));
     const wu = { t: { value: 0 } };
     const water = new T.Mesh(new T.LatheGeometry(wp, 72), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: wu, vertexShader: GV,
       fragmentShader: "precision highp float; varying vec3 n; varying vec3 e; varying vec3 p; uniform float t; void main(){ float d = abs(dot(normalize(n), e)); float y = clamp((p.y + 1.95) / 2.57, 0.0, 1.0); vec3 c = mix(vec3(0.42,0.42,0.30), vec3(0.24,0.50,0.66), smoothstep(0.0, 0.9, y)); c = mix(c, vec3(0.70,0.86,0.96), step(0.6185, p.y) * 0.7); gl_FragColor = vec4(c, 0.30 + 0.30 * (1.0 - d)); }" })); water.renderOrder = 2;
@@ -219,7 +221,7 @@
     const NB = K.small() ? 26 : 40, NP = K.small() ? 130 : 220, B = [], P = [], W = 7.2, H = 4.6;
     const bg = new T.CapsuleGeometry(0.2, 0.72, 8, 20); bg.rotateZ(Math.PI / 2);
     const bm = new T.ShaderMaterial({ transparent: true, uniforms: {}, vertexShader: "varying vec3 n; varying vec3 e; varying vec3 p; void main(){ vec4 m = modelViewMatrix * instanceMatrix * vec4(position,1.0); n = normalize(normalMatrix * mat3(instanceMatrix) * normal); e = normalize(-m.xyz); p = position; gl_Position = projectionMatrix * m; }",
-      fragmentShader: "precision highp float; varying vec3 n; varying vec3 e; varying vec3 p; float h(vec3 q){ return fract(sin(dot(floor(q * 16.0), vec3(12.9, 78.2, 37.7))) * 43758.5); } void main(){ float d = max(dot(normalize(n), e), 0.0); float f = pow(1.0 - d, 1.5); vec3 c = mix(vec3(0.50,0.62,0.98), vec3(0.09,0.20,0.62), f); c = mix(c, vec3(0.13,0.24,0.66), step(0.80, h(p)) * 0.30 * d); c += pow(max(dot(normalize(n), normalize(vec3(-0.4,0.6,0.7))), 0.0), 24.0) * 0.5; gl_FragColor = vec4(c, 0.80 + f * 0.2); }" });
+      fragmentShader: "precision highp float; varying vec3 n; varying vec3 e; varying vec3 p; void main(){ float d = max(dot(normalize(n), e), 0.0); float f = pow(1.0 - d, 1.5); vec3 c = mix(vec3(0.50,0.62,0.98), vec3(0.09,0.20,0.62), f); float nu = smoothstep(0.42, 0.10, abs(p.x)) * (0.72 + 0.28 * sin(p.x * 34.0 + p.y * 18.0)); c = mix(c, vec3(0.16,0.27,0.72), nu * 0.55 * d); c += pow(max(dot(normalize(n), normalize(vec3(-0.4,0.6,0.7))), 0.0), 24.0) * 0.5; gl_FragColor = vec4(c, 0.80 + f * 0.2); }" });
     const cells = new T.InstancedMesh(bg, bm, NB); cells.frustumCulled = false;
     // السوط: شريط يتموّج
     const tg = new T.PlaneGeometry(1.25, 0.034, 26, 1); tg.translate(-1.14, 0, 0); const ph = new Float32Array(NB); for (let i = 0; i < NB; i++) ph[i] = rnd() * 6.28; tg.setAttribute("ph", new T.InstancedBufferAttribute(ph, 1)); const tu = { t: { value: 0 } };

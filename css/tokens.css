@@ -43,7 +43,7 @@
 }
 
 /* ---------------- فاتح: زجاج المختبر الأبيض ---------------- */
-:root {
+:root, .on-light {
   color-scheme: light;
   --ink-0: #f2f5f9; --ink-1: #ffffff; --ink-2: #e8edf5; --ink-3: #d3dcea;
   --line: rgb(16 38 102 / .13); --line-2: rgb(16 38 102 / .26);
@@ -63,10 +63,11 @@
   --card: var(--ink-1);
   --h-live: #b1461a; --h-observe: #1c46d0; --h-analyze: #8f5e08; --h-treat: #0b7a53;
   --h-labs: #0c7189; --h-studies: #7a2e6e; --h-help: #a43c6c; --h-department: #4a587a;
+  --mk-a: #1c46d0; --mk-b: #1fa876; --field: #ffffff;
 }
 
 /* ---------------- داكن: ليل المدار. يصلح للنظام كله أو لمشهد واحد ---------------- */
-:root[data-theme="dark"], .on-dark,
+:root[data-theme="dark"], .on-dark, .fo-card,
 .stage, .tour-stage, .tw-stage, .st-stage, .wd-stage, .fo-stage, .sw-stage, .lb-stage, .leaflet-container {
   color-scheme: dark;
   --ink-0: #070d20; --ink-1: #0f1833; --ink-2: #182447; --ink-3: #253564;
@@ -87,8 +88,9 @@
   --card: var(--ink-1);
   --h-live: #f58f5c; --h-observe: #86a9ff; --h-analyze: #ecbb55; --h-treat: #5bd3a1;
   --h-labs: #5fd0e6; --h-studies: #dc9ccf; --h-help: #f0a0c4; --h-department: #b9c5e2;
+  --mk-a: #86a9ff; --mk-b: #35bd88; --field: rgb(2 6 24 / .5);
 }
-.on-dark, .stage, .tour-stage, .tw-stage, .st-stage, .wd-stage, .fo-stage, .sw-stage, .lb-stage { color: var(--text); }
+.on-dark, .stage, .tour-stage, .tw-stage, .st-stage, .wd-stage, .fo-stage, .sw-stage, .lb-stage, .on-light { color: var(--text); }
 
 /* خطوط الرسوم الخطية (illus.js) تتبع النظام */
-:root, .on-dark { --il-1: color-mix(in srgb, var(--text) 52%, transparent); --il-2: color-mix(in srgb, var(--text) 24%, transparent); --il-3: color-mix(in srgb, var(--text) 11%, transparent); }
+:root, .on-dark, .on-light { --il-1: color-mix(in srgb, var(--text) 52%, transparent); --il-2: color-mix(in srgb, var(--text) 24%, transparent); --il-3: color-mix(in srgb, var(--text) 11%, transparent); }

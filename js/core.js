@@ -583,6 +583,18 @@
   ECO.profile = () => Object.assign({}, ECO.PROJECT, U.store.get("profile", {}));
 
 
+  /* آخر قراءات الهواء: يقرأها المساعد والتقارير والتحقق الأرضي */
+  ECO.bus.on("current", cur => { ECO._lastCurrent = cur; });
+
+  /* المظهر الفاتح أو الداكن: ألوان الرسوم والمشاهد تُحسب مرة عند التحميل، لذلك نعيد فتح الصفحة نفسها */
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("#theme-btn, [data-theme-toggle]")) return;
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    U.store.set("theme", next); document.documentElement.dataset.theme = next;
+    try { sessionStorage.setItem("ecobio:y", String(Math.round(window.scrollY))); } catch (x) { /* */ }
+    location.reload();
+  });
+
   /* حالة البيانات في الشريط العلوي */
   ECO.bus.on("mode", mode => {
     const d = U.$("#live-dot"); if (!d) return;
