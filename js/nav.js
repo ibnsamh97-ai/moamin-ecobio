@@ -11,35 +11,35 @@
      الأقسام (n = رقم المرحلة في المسار، 0 = خارج المسار)
   ------------------------------------------------------------------ */
   const SECTIONS = [
-    { id: "live", n: 0, label: "صلاح الدين الحية", icon: "i-orbit", hue: "#ff8f6b",
+    { id: "live", n: 0, label: "صلاح الدين الحية", icon: "i-orbit", hue: "var(--h-live)",
       q: "شنو صاير بصلاح الدين هسه، وشلون تغيّرت؟",
       lead: "رحلة في أربع محطات ببيانات حقيقية: الريح والغبار والأقمار الصناعية الآن، وحرارة تكريت منذ 1940 وماء المحافظة منذ 1984، ومصادر التلوث التي تراها الأقمار، وطيران ثلاثي الأبعاد فوق دجلة يجمعها.",
       tools: ["flyover", "wind", "sats", "stripes", "swipe", "waterloss", "flares"] },
-    { id: "observe", n: 1, label: "الرصد", icon: "i-sat", hue: "#4fc8dc",
+    { id: "observe", n: 1, label: "الرصد", icon: "i-sat", hue: "var(--h-observe)",
       q: "ما حالة الهواء والنهر الآن؟",
       lead: "قاعدة بيانات يومية لكل قضاء على دجلة مع توقّعات الذكاء الاصطناعي، وقراءات حية من الأقمار الصناعية لهواء صلاح الدين ونهر دجلة، وصور فضائية للنهر منذ عام 1984.",
       tools: ["districts", "monitor", "space", "twin", "analysis"] },
-    { id: "analyze", n: 2, label: "التحليل", icon: "i-flask", hue: "#e6ae4f",
+    { id: "analyze", n: 2, label: "التحليل", icon: "i-flask", hue: "var(--h-analyze)",
       q: "عندك عيّنة أو نتائج مختبر؟",
       lead: "ثبّت موقع العيّنة، واحسب مؤشرات جودتها، واقرأ صور الماء وشرائح الطحالب، وحلّل جداول نتائجك إحصائياً.",
       tools: ["samples", "water", "qc", "analyzer", "sources", "trend", "calc", "spectra", "palmer", "vision"] },
-    { id: "treat", n: 3, label: "المعالجة", icon: "i-leaf", hue: "#93dd8a",
+    { id: "treat", n: 3, label: "المعالجة", icon: "i-leaf", hue: "var(--h-treat)",
       q: "كيف تُزال هذه الملوثات؟",
       lead: "صمّم سلسلة معالجة لمياهك وتنبّأ بكفاءتها قبل أي تجربة، وتعرّف على آليات المعالجة الحيوية والنباتية بنماذج ثلاثية الأبعاد.",
       tools: ["exp", "sorb", "plant", "river", "micro", "molecules"] },
-    { id: "labs", n: 0, label: "المختبر", icon: "i-lab", hue: "#b493ff",
+    { id: "labs", n: 0, label: "المختبر", icon: "i-lab", hue: "var(--h-labs)",
       q: "جرّب التجربة العملية قبل أن تدخل المختبر",
       lead: "مختبر افتراضي ثلاثي الأبعاد لتجارب المعالجة والتلوث: اختبار الجرة، والامتزاز، وBOD₅، والعسرة، والعناصر الثقيلة في القصب. تختار الأداة بنفسك وتشاهد التفاعل، والنتائج من بحوث منشورة.",
       tools: ["lab", "challenge"] },
-    { id: "studies", n: 4, label: "البحث", icon: "i-book", hue: "#a5b6ff",
+    { id: "studies", n: 4, label: "البحث", icon: "i-book", hue: "var(--h-studies)",
       q: "ماذا دُرس قبلك، وماذا بقي؟",
       lead: "بحوث جامعة تكريت المنشورة على الخريطة، والمواقع والملوثات التي لم تُدرس بعد، وتقارير PDF جاهزة للعرض على المشرف.",
       tools: ["research", "scholar", "gaps", "reports"] },
-    { id: "help", n: 0, label: "الدليل", icon: "i-learn", hue: "#f0a6c8",
+    { id: "help", n: 0, label: "الدليل", icon: "i-learn", hue: "var(--h-help)",
       q: "كيف تستعمل المنصة في بحثك؟",
       lead: "درس لكل أداة بمنهجيتها ومراجعها وحدود دقتها، ومسارات جاهزة حسب نوع بحثك، وأسئلة يجيب عنها Gemini من دليل المنصة نفسه.",
       tools: ["learn", "faq", "assistant"] },
-    { id: "department", n: 0, label: "القسم", icon: "i-building", hue: "#c4d3cf",
+    { id: "department", n: 0, label: "القسم", icon: "i-building", hue: "var(--h-department)",
       q: "قسم علوم الحياة – جامعة تكريت",
       lead: "تجوّل في القسم ومختبراته وفي عمادة الكلية بثلاثة أبعاد، وتعرّف على أهداف المنصة ومنهجيتها وحدود دقتها.",
       tools: ["campus", "deanery", "about"] }
@@ -52,7 +52,7 @@
     { secs: ["observe"] }, { secs: ["analyze"] }, { secs: ["treat"] },
     { secs: ["labs"], direct: "lab", badge: "3D" },
     { secs: ["studies"] },
-    { secs: ["help", "department"], label: "المنصة", icon: "i-learn", hue: "#c4d3cf", q: "كيف تستعمل المنصة، ومن يقف وراءها؟" }
+    { secs: ["help", "department"], label: "المنصة", icon: "i-learn", hue: "var(--h-department)", q: "كيف تستعمل المنصة، ومن يقف وراءها؟" }
   ];
 
   /* ------------------------------------------------------------------
@@ -545,7 +545,7 @@
   function buildIndex() {
     INDEX = Object.keys(TOOLS).filter(t => has(t) && !TOOLS[t].hidden).map(t => {
       const T = TOOLS[t], s = SEC_OF[t];
-      return { id: t, kind: "tool", label: T.label, icon: T.icon, sec: s ? s.label : "أداة عامة", hue: s ? s.hue : "#4fc8dc", desc: T.desc,
+      return { id: t, kind: "tool", label: T.label, icon: T.icon, sec: s ? s.label : "أداة عامة", hue: s ? s.hue : "var(--river)", desc: T.desc,
         L: norm(T.label), K: norm(T.kw + " " + (T.need || "") + " " + (T.get || "")), D: norm(T.desc), S: norm(s ? s.label : "") };
     }).concat(SECTIONS.map(s => ({ id: s.id, kind: "sec", label: "قسم " + s.label, icon: s.icon, sec: "قسم", hue: s.hue, desc: s.q,
       L: norm(s.label), K: "", D: norm(s.q + " " + s.lead), S: "" })));

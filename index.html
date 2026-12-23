@@ -6,22 +6,24 @@
 <title>EcoBio AI</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="EcoBio AI — منصة ذكية لرصد التلوث البيئي من الأقمار الصناعية ومعالجته حيوياً بالذكاء الاصطناعي. جامعة تكريت – كلية التربية للعلوم الصرفة – قسم علوم الحياة.">
-<meta name="theme-color" content="#051116">
+<meta name="theme-color" content="#060d20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap">
+<link rel="preload" href="assets/fonts/alexandria-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <!--ECO:CSS-->
 <link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/tools.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/redesign.css">
 <link rel="stylesheet" href="css/live.css">
+<link rel="stylesheet" href="css/identity.css">
+<link rel="stylesheet" href="css/home.css">
 <!--/ECO:CSS-->
-<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("mo")}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("ecobio:theme");t&&(t=t.replace(/"/g,""));d.dataset.theme=t==="dark"?"dark":"light";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("mo")}catch(e){}</script>
 </head>
 <body>
 
@@ -82,7 +84,7 @@
   <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V5.5"/><path d="M4.5 12v6.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V12"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
-  <symbol id="i-logo" viewBox="0 0 132 132"><ellipse cx="66" cy="66" rx="60" ry="60" fill="none" stroke="#4fc8dc" stroke-width="5" stroke-dasharray="10 12" opacity=".7"/><path d="M66 108C42 96 34 72 42 50c8-20 26-28 46-30 4 22 2 46-10 64-4 6-8 12-12 24Z" fill="none" stroke="#93dd8a" stroke-width="8" stroke-linejoin="round"/><path d="M66 108c2-20 6-38 18-62" fill="none" stroke="#4fc8dc" stroke-width="6" stroke-linecap="round"/><circle cx="66" cy="6" r="8" fill="#e6ae4f"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 132 132"><rect x="8" y="8" width="32" height="32" rx="0" fill="var(--mk-a)"/><rect x="50" y="8" width="32" height="32" rx="0" fill="var(--mk-a)"/><rect x="92" y="8" width="32" height="32" rx="2" fill="var(--mk-a)"/><rect x="8" y="50" width="32" height="32" rx="5" fill="var(--mk-a)"/><rect x="50" y="50" width="32" height="32" rx="8" fill="var(--lustre)"/><rect x="92" y="50" width="32" height="32" rx="11" fill="var(--mk-b)"/><rect x="8" y="92" width="32" height="32" rx="13" fill="var(--mk-b)"/><rect x="50" y="92" width="32" height="32" rx="16" fill="var(--mk-b)"/><rect x="92" y="92" width="32" height="32" rx="16" fill="var(--mk-b)"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/></symbol>
@@ -90,23 +92,17 @@
   <symbol id="i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="20.2" cy="7.6" r="1.3"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.6 1 2.6 2.2 3.2C11 8.6 11 5.8 12 3Z"/></symbol>
   <symbol id="i-swipe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"/></symbol>
   <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3-1 6-1 9 1s6 2 9 1"/><path d="m4 9 5 1 5-5h2l-2 6 5 1 1 2-6 0-3 4h-2l1-4-6-1Z"/></symbol>
 </svg>
 
 <!-- شاشة الترحيب (3 ثوانٍ) -->
 <div id="splash" role="status" aria-label="جارٍ تحميل EcoBio AI">
   <div class="splash-inner">
-    <svg class="splash-mark" viewBox="0 0 132 132" aria-hidden="true">
-      <ellipse class="orbit" cx="66" cy="66" rx="60" ry="60"/>
-      <circle class="sat" cx="66" cy="6" r="4"/>
-      <path class="leaf" d="M66 108C42 96 34 72 42 50c8-20 26-28 46-30 4 22 2 46-10 64-4 6-8 12-12 24Z"/>
-      <path class="vein" d="M66 108c2-20 6-38 18-62M70 82l-14-8M76 62l-14-6M80 46l10 2"/>
-      <circle class="node" cx="56" cy="74" r="3" style="animation-delay:1.5s"/>
-      <circle class="node" cx="62" cy="56" r="3" style="animation-delay:1.65s"/>
-      <circle class="node" cx="90" cy="48" r="3" style="animation-delay:1.8s"/>
-    </svg>
-    <div class="splash-word"><span class="u-anim05s">Eco</span><span class="u-anim07s">Bio</span>&nbsp;<span class="ai u-anim095s">AI</span></div>
-    <p class="splash-tag">منصة ذكية لرصد التلوث البيئي ومعالجته حيوياً</p>
+    <svg class="splash-mark" viewBox="0 0 132 132" aria-hidden="true"><rect x="8" y="8" width="32" height="32" class="px" style="--r:0px;--i:0" fill="var(--mk-a)"/><rect x="50" y="8" width="32" height="32" class="px" style="--r:0px;--i:1" fill="var(--mk-a)"/><rect x="92" y="8" width="32" height="32" class="px" style="--r:2px;--i:2" fill="var(--mk-a)"/><rect x="8" y="50" width="32" height="32" class="px" style="--r:5px;--i:3" fill="var(--mk-a)"/><rect x="50" y="50" width="32" height="32" class="px" style="--r:8px;--i:4" fill="var(--lustre)"/><rect x="92" y="50" width="32" height="32" class="px" style="--r:11px;--i:5" fill="var(--mk-b)"/><rect x="8" y="92" width="32" height="32" class="px" style="--r:13px;--i:6" fill="var(--mk-b)"/><rect x="50" y="92" width="32" height="32" class="px" style="--r:16px;--i:7" fill="var(--mk-b)"/><rect x="92" y="92" width="32" height="32" class="px" style="--r:16px;--i:8" fill="var(--mk-b)"/></svg>
+    <div class="splash-word" dir="ltr">EcoBio AI</div>
+    <p class="splash-tag">من المدار إلى الخلية</p>
     <div class="splash-bar"><i></i></div>
     <div class="splash-status" id="splash-status">تهيئة المنصة…</div>
   </div>
@@ -118,7 +114,7 @@
   <div class="topbar-in">
     <a class="brand" href="#home" aria-label="EcoBio AI – الرئيسية">
       <svg viewBox="0 0 132 132" aria-hidden="true"><use href="#i-logo"/></svg>
-      <b>EcoBio <em>AI</em></b>
+      <b>EcoBio AI</b>
     </a>
     <nav class="nav" id="nav" aria-label="أقسام المنصة"></nav>
     <div class="top-actions">
@@ -126,6 +122,7 @@
       <button type="button" class="search-btn" data-open-search aria-label="ابحث عن أداة"><svg aria-hidden="true"><use href="#i-search"/></svg><span>ابحث</span><kbd>/</kbd></button>
       <a class="tools-btn" href="#tools" data-v="tools" aria-label="كل الأدوات"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>كل الأدوات</span></a>
       <a class="ask-btn" href="#assistant" data-v="assistant"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>اسأل المساعد</span></a>
+      <button type="button" class="btn icon-btn btn-ghost" id="theme-btn" aria-label="تبديل المظهر الفاتح والداكن"><svg class="t-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="t-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
       <button type="button" class="btn icon-btn btn-ghost" id="open-settings" aria-label="إعدادات المساعد الذكي"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
       <button type="button" class="menu-btn" id="open-menu" aria-label="القائمة الكاملة"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
@@ -135,146 +132,155 @@
 
 <main>
 <!-- ======================= الرئيسية ======================= -->
-<section class="view" id="view-home" data-title="الرئيسية">
-  <!-- البطل: الأرض من المدار -->
-  <div class="hx" id="hx">
-    <canvas class="globe" id="globe-canvas" aria-label="كرة أرضية ثلاثية الأبعاد تُظهر العراق ونهر دجلة ومحطات الرصد والأقمار الصناعية"></canvas>
-    <div class="hx-in">
-      <div class="hx-copy hero-copy">
-        <p class="hx-eyebrow"><i aria-hidden="true"></i>منصة بحثية مفتوحة<span class="hide-sm"> · قسم علوم الحياة – جامعة تكريت</span></p>
-        <h1><span class="hx-l1">نرصد التلوث من الفضاء،</span> <span class="hx-l2">ونعالجه بالحياة</span></h1>
-        <p class="hx-sub">أدوات مجانية لطلبة البيئة وباحثيها: تابع هواء صلاح الدين ونهر دجلة من الأقمار الصناعية، وحلّل نتائج عيّناتك، وصمّم طريقة معالجتها من المتصفح مباشرة.</p>
-        <button type="button" class="hx-search" data-open-search aria-label="ابحث عن أداة أو ملوث أو مؤشر">
-          <svg aria-hidden="true"><use href="#i-search"/></svg><span>ابحث عن أداة، ملوث، أو مؤشر…</span><kbd>/</kbd>
-        </button>
-        <div class="hx-quick" id="hx-quick" aria-label="أدوات يكثر استعمالها"></div>
-        <a class="hx-guide" href="#assistant"><svg aria-hidden="true"><use href="#i-chat"/></svg><span><b>ما تعرف من وين تبدي؟</b> احكِ للمساعد شنو تريد، يوديك للأداة ويعلّمك خطوة بخطوة</span></a>
-      </div>
-      <div class="hero-data hx-data">
-        <div class="hero-live" id="hero-live" aria-live="polite"></div>
-        <p class="updated" id="hero-updated"></p>
-        <div id="hero-ground" class="hero-ground"></div>
+<section class="view" id="view-home" data-title="الرئيسية" data-mo-skip>
+
+  <!-- النزول من المدار إلى الخلية: فكرة المنصة بالمقياس -->
+  <div class="ds" id="ds">
+    <div class="ds-stage">
+      <canvas id="ds-canvas" role="img" aria-label="مشهد ثلاثي الأبعاد ينزل مع التمرير من الأرض والأقمار الصناعية إلى نهر دجلة ثم قنينة عيّنة ثم بكتيريا المعالجة"></canvas>
+      <div class="ds-labels" id="ds-labels" aria-hidden="true"></div>
+      <div class="ds-rail" aria-hidden="true">
+        <div class="ds-line"><i style="--p:.0294"><span>1000 كم</span></i><i style="--p:.25"><span>1 كم</span></i><i style="--p:.544"><span>1 م</span></i><i style="--p:.7647"><span>1 مم</span></i><i style="--p:.9853"><span>1 µm</span></i><b class="ds-mark"></b></div>
+        <div class="ds-num"><b>12,742</b><span>كم</span><small class="ds-what">قطر الأرض</small></div>
       </div>
     </div>
+
+    <section class="ds-ch ds-hero on-dark" aria-labelledby="ds-h1">
+      <div class="ds-copy">
+        <h1 id="ds-h1">نرصد التلوث من الفضاء، ونعالجه بالحياة</h1>
+        <p>منصة مفتوحة لطلبة البيئة وباحثيها. تتابع هواء صلاح الدين ونهر دجلة من الأقمار الصناعية، وتحلّل عيّناتك، وتصمّم معالجتها، وتجهّز نتائجها للرسالة.</p>
+        <div class="ds-cta">
+          <button type="button" class="btn btn-primary btn-lg" data-ds-go="1">انزل من المدار<svg aria-hidden="true"><use href="#i-chevd"/></svg></button>
+          <button type="button" class="btn btn-lg" data-open-search><svg aria-hidden="true"><use href="#i-search"/></svg>ابحث عن أداة</button>
+        </div>
+        <p class="ds-live" id="ds-live" hidden></p>
+      </div>
+    </section>
+
+    <section class="ds-ch on-dark" aria-labelledby="ds-h2" style="--hue:var(--h-observe)">
+      <div class="ds-copy">
+        <h2 id="ds-h2">الرصد يبدأ من ارتفاع 786 كيلومتراً</h2>
+        <p>أقمار Sentinel وLandsat وMODIS تمر فوق تكريت كل يوم. تقرأ المنصة صورها ونموذج الهواء العالمي CAMS، فتعرف حال الهواء والنهر قبل أن تخرج إلى الحقل.</p>
+        <p class="ds-pass" id="ds-pass" hidden></p>
+        <ul class="ds-tools" data-tools="earth monitor districts sats"></ul>
+      </div>
+    </section>
+
+    <section class="ds-ch on-dark" aria-labelledby="ds-h3" style="--hue:var(--h-observe)">
+      <div class="ds-copy">
+        <h2 id="ds-h3">المربّع المحدّد عشرة أمتار من دجلة</h2>
+        <p>هذا بكسل واحد من صورة Sentinel-2. القمر لا يلتقط لونه فقط، بل يقيس ضوءه في 13 نطاقاً، ومن الفرق بين نطاقين تعرف المنصة عكورة الماء وطحالبه.</p>
+        <div class="ds-bands" role="img" aria-label="نطاقات Sentinel-2 الثلاثة عشر بالنانومتر، والمستعمل منها لمؤشري العكورة والكلوروفيل: B3 وB4 وB5">
+          <i style="--c:#5b4bd6">443</i><i style="--c:#2f6df0">490</i><i class="on" style="--c:#2fae5b"><b>B3</b>560</i><i class="on" style="--c:#e0432f"><b>B4</b>665</i><i class="on" style="--c:#b3261e"><b>B5</b>705</i><i style="--c:#8f1f2a">740</i><i style="--c:#7a1c2c">783</i><i style="--c:#64192c">842</i><i style="--c:#58172b">865</i><i style="--c:#4b1628">945</i><i style="--c:#401524">1375</i><i style="--c:#361320">1610</i><i style="--c:#2c111b">2190</i>
+        </div>
+        <p class="ds-eq"><bdi dir="ltr">NDTI = (B4 − B3) / (B4 + B3)</bdi> للعكورة، و<bdi dir="ltr">NDCI = (B5 − B4) / (B5 + B4)</bdi> للكلوروفيل</p>
+        <ul class="ds-tools" data-tools="space twin swipe waterloss"></ul>
+        <p class="ds-attr" id="ds-attr">جارٍ تحميل صورة Sentinel-2…</p>
+      </div>
+    </section>
+
+    <section class="ds-ch" aria-labelledby="ds-h4" style="--hue:var(--h-analyze)">
+      <div class="ds-copy">
+        <h2 id="ds-h4">القمر يدلّك أين تأخذ العيّنة، والمختبر يقول ما فيها</h2>
+        <p>أدخل نتائجك كما خرجت من الجهاز. تفحص المنصة صحتها أولاً، ثم تحسب مؤشر جودة الماء WQI والعناصر الثقيلة HPI، وتقارنها بالمواصفة العراقية 417، وتجري الإحصاء الذي تطلبه الرسالة.</p>
+        <ul class="ds-tools" data-tools="qc water analyzer samples"></ul>
+      </div>
+    </section>
+
+    <section class="ds-ch" aria-labelledby="ds-h5" style="--hue:var(--h-treat)">
+      <div class="ds-copy">
+        <h2 id="ds-h5">أصغر عامل معالجة طوله ميكرونان</h2>
+        <p>البكتيريا تأكل الملوث العضوي وتحوّله إلى ماء وغاز وكتلة حية، والقصب والمواد المازّة تمسك ما لا تأكله. تصمّم هنا المعالجة وتتوقّع كفاءتها قبل أول تجربة.</p>
+        <p class="ds-key"><span><i class="k1"></i>ملوّث</span><span><i class="k2"></i>بعد التحلل</span><span class="faint">رسم توضيحي</span></p>
+        <ul class="ds-tools" data-tools="plant sorb exp micro"></ul>
+      </div>
+    </section>
+
+    <section class="ds-ch ds-last" aria-labelledby="ds-h6" style="--hue:var(--h-studies)">
+      <div class="ds-copy">
+        <h2 id="ds-h6">وفي النهاية ورقة تعرضها على مشرفك</h2>
+        <p>تراجع بحوث جامعة تكريت في موضوعك، وتعرف ما لم يُدرس بعد، ثم تطبع تقريراً بجداوله ورسومه ومنهجيته ومراجعه.</p>
+        <ul class="ds-tools" data-tools="scholar gaps research reports"></ul>
+      </div>
+      <figure class="ds-paper" aria-hidden="true">
+        <svg viewBox="0 0 420 560">
+          <rect width="420" height="560" rx="3" fill="#fff"/>
+          <g class="pp-t" fill="#0a1740"><rect x="118" y="44" width="262" height="15"/><rect x="176" y="68" width="204" height="15"/></g>
+          <g class="pp-l" fill="#c9d3e6"><rect x="40" y="108" width="340" height="6"/><rect x="40" y="122" width="340" height="6"/><rect x="40" y="136" width="340" height="6"/><rect x="152" y="150" width="228" height="6"/></g>
+          <g class="pp-c" transform="translate(40 186)"><path d="M0 0V150H340" fill="none" stroke="#0a1740" stroke-width="1.5"/><g stroke="#dfe6f2"><path d="M0 112H340M0 75H340M0 37H340"/></g>
+            <path class="pp-d" pathLength="1" d="M12 26C52 34 70 84 112 98S182 122 214 128 300 137 330 138" fill="none" stroke="#1c46d0" stroke-width="3" stroke-linecap="round"/>
+            <path class="pp-d" pathLength="1" d="M12 26C60 28 92 46 132 54S216 74 250 82 306 92 330 95" fill="none" stroke="#1fa876" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#d99a1f"><rect x="8" y="22" width="8" height="8"/><rect x="108" y="94" width="8" height="8"/><rect x="210" y="124" width="8" height="8"/><rect x="326" y="134" width="8" height="8"/></g></g>
+          <g class="pp-l" fill="#c9d3e6"><rect x="40" y="366" width="340" height="6"/><rect x="104" y="380" width="276" height="6"/></g>
+          <g class="pp-b" transform="translate(40 412)"><rect width="340" height="22" fill="#e8edf5"/><path d="M0 0H340M0 22H340M0 46H340M0 70H340M0 94H340" stroke="#0a1740" stroke-opacity=".35"/><g fill="#0a1740" fill-opacity=".62"><rect x="282" y="8" width="44" height="6"/><rect x="190" y="8" width="34" height="6"/><rect x="104" y="8" width="34" height="6"/><rect x="18" y="8" width="34" height="6"/></g><g fill="#8a98b8"><rect x="268" y="31" width="58" height="6"/><rect x="190" y="31" width="34" height="6"/><rect x="104" y="31" width="34" height="6"/><rect x="18" y="31" width="34" height="6"/><rect x="288" y="55" width="38" height="6"/><rect x="190" y="55" width="34" height="6"/><rect x="104" y="55" width="34" height="6"/><rect x="18" y="55" width="34" height="6"/><rect x="274" y="79" width="52" height="6"/><rect x="190" y="79" width="34" height="6"/><rect x="104" y="79" width="34" height="6"/><rect x="18" y="79" width="34" height="6"/></g></g>
+        </svg>
+      </figure>
+    </section>
   </div>
 
-  <!-- المنصة بالأرقام -->
-  <div class="wrap">
-    <div class="kpis" aria-label="المنصة بالأرقام">
-      <div class="kpi" style="--hue:#4fc8dc"><b class="num" id="st-tools">29</b><span>أداة بحثية مجانية</span></div>
-      <div class="kpi" style="--hue:#93dd8a"><b class="num" id="st-stations">7</b><span>محطات لرصد الهواء على دجلة</span></div>
-      <div class="kpi" style="--hue:#e6ae4f"><b class="num" id="st-years">42</b><span>سنة من صور Landsat للنهر</span></div>
-      <div class="kpi" style="--hue:#b493ff"><b class="num" id="st-exps">5</b><span>تجارب في المختبر الافتراضي</span></div>
+  <!-- من أين تبدأ -->
+  <section class="hm-ask wrap" aria-labelledby="ask-h">
+    <header><h2 id="ask-h" tabindex="-1">شنو عندك الآن؟</h2><p>اختر ما بين يديك، والمنصة ترتّب لك الخطوات بالأدوات المناسبة.</p></header>
+    <div class="ask-in">
+      <div class="ask-opts" id="ask-opts" role="radiogroup" aria-labelledby="ask-h"></div>
+      <div class="ask-out" id="ask-out" aria-live="polite"></div>
     </div>
-  </div>
+    <div class="recent" id="recent" hidden aria-labelledby="rc-h">
+      <h3 id="rc-h">آخر ما فتحت</h3><div class="rc-list" id="rc-list"></div><button type="button" class="link-btn" data-clear-recent>امسح القائمة</button>
+    </div>
+  </section>
 
-  <!-- صلاح الدين الحية -->
-  <section class="home-sec lv-home" id="lv-home" aria-labelledby="lvh-h">
-    <div class="wrap">
-      <div class="lvh-card">
-        <div class="lvh-stripes" id="lvh-stripes" aria-hidden="true"></div>
-        <div class="lvh-in">
-          <p class="lvh-eye"><i></i>جديد · صلاح الدين الحية</p>
-          <h2 id="lvh-h">شنو صاير بصلاح الدين هسه؟</h2>
-          <p class="lvh-sub">ريح وغبار يجريان الآن، وأقمار في مواقعها الحقيقية، وحرارة تكريت منذ 1940، وماء المحافظة منذ 1984، ونار تراها الأقمار كل يوم. كله ببيانات حقيقية.</p>
-          <div class="lvh-facts" id="lvh-facts"></div>
-          <div class="lvh-cta"><a class="btn btn-primary" href="#flyover"><svg aria-hidden="true"><use href="#i-plane"/></svg>ابدأ الرحلة فوق دجلة 3D</a><a class="btn" href="#live">كل الأدوات السبع</a></div>
-        </div>
+  <!-- الآن فوق صلاح الدين -->
+  <section class="hm-now on-dark" id="hm-now" aria-labelledby="now-h">
+    <div class="wrap now-in">
+      <figure class="now-map">
+        <div class="now-img" id="now-img"><img alt="" id="now-pic"><svg id="now-svg" viewBox="0 0 1000 810" preserveAspectRatio="none" aria-hidden="true"></svg><div class="now-pins" id="now-pins" aria-hidden="true"></div><p class="now-wait" id="now-wait">جارٍ تحميل صورة القمر من NASA…</p></div>
+        <figcaption><span id="now-date"></span><input type="range" id="now-day" min="1" max="10" value="10" step="1" aria-label="يوم الصورة الفضائية"><span class="faint">آخر عشرة أيام من القمر NOAA-20، المصدر NASA GIBS</span></figcaption>
+      </figure>
+      <div class="now-read">
+        <h2 id="now-h">الآن فوق صلاح الدين</h2>
+        <div id="now-rows" class="now-rows" aria-live="polite"></div>
+        <p class="now-note" id="now-note"></p>
+        <div class="now-cta"><a class="btn btn-primary" href="#earth"><svg aria-hidden="true"><use href="#i-orbit"/></svg>افتح الأرض الآن</a><a class="btn" href="#flyover"><svg aria-hidden="true"><use href="#i-plane"/></svg>طِر فوق دجلة</a></div>
       </div>
     </div>
   </section>
 
-  <!-- آخر ما فتحت -->
-  <section class="home-sec recent" id="recent" hidden aria-labelledby="rc-h">
-    <div class="wrap">
-      <header class="row-head"><h2 id="rc-h"><svg aria-hidden="true"><use href="#i-refresh"/></svg>تابع من حيث توقفت</h2><button type="button" class="link-btn" data-clear-recent>مسح القائمة</button></header>
-      <div class="rc-list" id="rc-list"></div>
+  <!-- حرارة تكريت -->
+  <section class="hm-heat" id="lv-home" aria-labelledby="heat-h">
+    <div class="wrap heat-top"><h2 id="heat-h">كل خط سنة من عمر تكريت</h2><p id="heat-p">الأزرق أبرد من معدل 1961–1990، والأحمر أحرّ منه. مرّر على الخطوط لتقرأ كل سنة.</p></div>
+    <div class="heat-bars" id="lvh-stripes" tabindex="0" role="slider" aria-label="سنة" aria-valuemin="1940" aria-valuemax="2025" aria-valuenow="2025"></div>
+    <div class="wrap heat-foot"><p id="heat-read" aria-live="polite"></p><a href="#stripes" class="link-btn">افتح حرارة تكريت منذ 1940<svg aria-hidden="true"><use href="#i-chev"/></svg></a></div>
+    <div class="wrap heat-facts" id="lvh-facts"></div>
+  </section>
+
+  <!-- مشاهد من داخل المنصة -->
+  <section class="hm-shots" aria-labelledby="shots-h">
+    <div class="wrap shots-head"><h2 id="shots-h">ادخل المكان قبل أن تصله</h2><p>صور من مشاهد المنصة ثلاثية الأبعاد. اضغط أي مشهد وتحرّك داخله.</p></div>
+    <div class="shots-row" id="shots-row" tabindex="0" aria-label="مشاهد المنصة ثلاثية الأبعاد"></div>
+  </section>
+
+  <!-- فهرس الأدوات -->
+  <section class="hm-index wrap" aria-labelledby="ix-h">
+    <header><h2 id="ix-h"><span class="num" id="st-tools">38</span> أداة، مرتّبة على رحلة البحث</h2><a class="link-btn" href="#tools">افتح دليل الأدوات بالشرح<svg aria-hidden="true"><use href="#i-chev"/></svg></a></header>
+    <div class="ix-grid" id="stages"></div>
+  </section>
+
+  <div class="hm-study wrap" id="home-study"></div>
+
+  <!-- مبدأ البيانات -->
+  <section class="hm-true" aria-labelledby="true-h">
+    <div class="wrap true-in">
+      <h2 id="true-h">إذا انقطع المصدر، تقول المنصة «غير متاح» ولا تخترع رقماً</h2>
+      <div><p>كل رقم على المنصة قراءة من قمر أو محطة أو نموذج معروف، أو نتيجة من بحث منشور برابطه، أو من عيّنتك أنت. ومع كل أداة شرح طريقتها ومراجعها وحدود دقتها.</p><p><a class="link-btn" href="#about">شاهد من أين تأتي البيانات وحالة كل مصدر الآن<svg aria-hidden="true"><use href="#i-chev"/></svg></a></p></div>
     </div>
   </section>
 
-  <!-- مراحل البحث -->
-  <section class="home-sec paths" id="paths" aria-labelledby="paths-h">
-    <div class="wrap">
-      <header class="sec-head">
-        <span class="xlbl">رحلة البحث</span>
-        <h2 id="paths-h" tabindex="-1">ماذا تريد أن تفعل اليوم؟</h2>
-        <p>المنصة مرتبة على مراحل البحث البيئي، من رصد الهواء والنهر إلى كتابة النتيجة. ابدأ من المرحلة التي تناسبك، وكل أداة تدلّك على الخطوة التالية.</p>
-      </header>
-      <ol class="stgs" id="stages"></ol>
-      <div class="paths-more">
-        <a class="pill pill-light" href="#tools"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>تصفّح كل الأدوات</span><i class="pill-arrow"><svg aria-hidden="true"><use href="#i-chev"/></svg></i></a>
-        <button type="button" class="pill pill-line" data-open-search><svg aria-hidden="true"><use href="#i-search"/></svg><span>ابحث باسم المؤشر أو الملوث</span></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- من داخل المنصة -->
-  <section class="home-sec feat" aria-labelledby="ft-h">
-    <div class="wrap">
-      <header class="sec-head">
-        <span class="xlbl">من داخل المنصة</span>
-        <h2 id="ft-h">أدوات تشتغل مثل مختبر حقيقي</h2>
-        <p>نماذج ثلاثية الأبعاد ومحاكيات وحاسبات إحصائية، تعمل كلها في المتصفح، وأرقامها من بحوث منشورة ومعادلات موثقة.</p>
-      </header>
-      <div class="fx-grid">
-        <a class="fx fx-wide" href="#lab" style="--hue:#b493ff">
-          <div class="fx-art" data-illus="labs" aria-hidden="true"></div>
-          <div class="fx-copy"><span class="fx-tag">جديد · ثلاثي الأبعاد</span><h3>المختبر الافتراضي</h3><p>خمس تجارب تمسك أدواتها بيدك: اختبار الجرة، والامتزاز، وBOD₅، والعسرة، والعناصر الثقيلة في القصب.</p></div>
-          <span class="fx-go" aria-hidden="true"><svg><use href="#i-chev"/></svg></span>
-        </a>
-        <a class="fx" href="#river" style="--hue:#4fc8dc">
-          <div class="fx-art" data-illus="river" aria-hidden="true"></div>
-          <div class="fx-copy"><span class="fx-tag">محاكاة</span><h3>محاكاة دجلة 3D</h3><p>شغّل مصادر التلوث وطبّق المعالجة النباتية والحيوية، وراقب الأكسجين والأسماك.</p></div>
-          <span class="fx-go" aria-hidden="true"><svg><use href="#i-chev"/></svg></span>
-        </a>
-        <a class="fx" href="#plant" style="--hue:#93dd8a">
-          <div class="fx-art" data-illus="plant" aria-hidden="true"></div>
-          <div class="fx-copy"><span class="fx-tag">تصميم</span><h3>محاكي محطة المعالجة</h3><p>ركّب مراحل المعالجة واعرف نوعية المياه الخارجة والجرعات قبل أي تجربة.</p></div>
-          <span class="fx-go" aria-hidden="true"><svg><use href="#i-chev"/></svg></span>
-        </a>
-        <a class="fx fx-wide" href="#analyzer" style="--hue:#e6ae4f">
-          <div class="fx-art" data-illus="analyzer" aria-hidden="true"></div>
-          <div class="fx-copy"><span class="fx-tag">إحصاء</span><h3>محلّل بيانات البيئة</h3><p>ارفع ملف Excel لتحصل على ANOVA ودنكن والارتباط ومؤشرات التلوث ورسوماً جاهزة للرسالة.</p></div>
-          <span class="fx-go" aria-hidden="true"><svg><use href="#i-chev"/></svg></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap"><div class="feature-study" id="home-study"></div></div>
-
-  <!-- الدليل والقسم -->
-  <section class="home-sec duo" aria-label="دليل المنصة وقسم علوم الحياة">
-    <div class="wrap duo-grid">
-      <article class="duo-card" style="--hue:#f0a6c8">
-        <div class="duo-art" data-illus="help" aria-hidden="true"></div>
-        <div class="duo-copy">
-          <span class="xlbl">أول مرة هنا؟</span>
-          <h2>درس عملي لكل أداة</h2>
-          <p>لمن الأداة، ومتى تستعملها، وخطوات العمل، وكيف تقرأ النتيجة، ومنهجيتها ومراجعها، مع مسارات جاهزة حسب نوع بحثك.</p>
-          <div class="duo-cta"><a class="pill pill-light" href="#learn"><span>افتح دليل المنصة</span><i class="pill-arrow"><svg aria-hidden="true"><use href="#i-chev"/></svg></i></a><a class="pill pill-glass" href="#faq"><span>الأسئلة والأجوبة</span></a></div>
-        </div>
-      </article>
-      <article class="duo-card" style="--hue:#c4d3cf">
-        <div class="duo-art" data-illus="department" aria-hidden="true"></div>
-        <div class="duo-copy">
-          <span class="xlbl">من داخل القسم</span>
-          <h2 id="dept-h">قسم علوم الحياة، بطابقيه ومختبراته</h2>
-          <p>تجوّل في القسم بثلاثة أبعاد، وادخل مختبر البيئة والتلوث، واضغط على أي جهاز لتعرف ما يقيسه وأي أداة في المنصة تكمّل عمله.</p>
-          <div class="duo-cta"><a class="pill pill-light" href="#campus"><span>ادخل الجولة ثلاثية الأبعاد</span><i class="pill-arrow"><svg aria-hidden="true"><use href="#i-chev"/></svg></i></a><a class="pill pill-glass" href="#about"><span>عن المشروع</span></a></div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- الختام -->
-  <section class="home-sec closing" aria-labelledby="cl-h">
-    <div class="wrap closing-in">
-      <h2 id="cl-h">من أين تبدأ؟</h2>
-      <p>اكتب اسم الملوث أو المؤشر أو الطريقة، والمنصة تدلّك على أداتها.</p>
-      <button type="button" class="closing-search" data-open-search><svg aria-hidden="true"><use href="#i-search"/></svg><span>WQI، رصاص، طحالب، Sentinel، ANOVA…</span><kbd>/</kbd></button>
-      <a class="link-btn" href="#assistant"><svg aria-hidden="true"><use href="#i-chat"/></svg>أو اسأل المساعد الذكي بالعربية</a>
-    </div>
+  <!-- الدليل والقسم والبحث -->
+  <section class="hm-end wrap" aria-label="دليل المنصة وقسم علوم الحياة">
+    <a class="end-a" href="#learn" style="--hue:var(--h-help)"><div data-illus="help" aria-hidden="true"></div><h3>درس عملي لكل أداة</h3><p>متى تستعملها، وخطوات العمل، وكيف تقرأ النتيجة، وصيغة الاستشهاد بها في رسالتك.</p></a>
+    <a class="end-a" href="#campus" style="--hue:var(--h-department)"><div data-illus="department" aria-hidden="true"></div><h3 id="dept-h">قسم علوم الحياة من الداخل</h3><p>جولة بطابقيه ومختبراته، واضغط على أي جهاز لتعرف ما يقيسه.</p></a>
+    <div class="end-ask"><h3>لم تجد ما تريد؟</h3><p>اكتب اسم الملوث أو المؤشر أو الطريقة.</p><button type="button" class="end-search" data-open-search><svg aria-hidden="true"><use href="#i-search"/></svg><span>WQI، رصاص، طحالب، ANOVA</span></button><a class="link-btn" href="#assistant"><svg aria-hidden="true"><use href="#i-chat"/></svg>أو اسأل المساعد الذكي بالعربية</a></div>
   </section>
 </section>
 
@@ -1709,9 +1715,9 @@
 <script src="vendor/gsap/gsap.min.js"></script>
 <script src="vendor/gsap/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis/lenis.min.js"></script>
+<script src="vendor/satellite.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/server.js"></script>
-<script src="js/landmask.js"></script>
 <script src="js/data-research.js"></script>
 <script src="js/core.js"></script>
 <script src="js/native.js"></script>
@@ -1719,7 +1725,6 @@
 <script src="js/illus.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/ground.js"></script>
-<script src="js/globe.js"></script>
 <script src="js/monitor.js"></script>
 <script src="js/analysis.js"></script>
 <script src="js/water.js"></script>
@@ -1769,11 +1774,12 @@
 <script src="js/live-stripes.js"></script>
 <script src="js/live-wind.js"></script>
 <script src="js/live-swipe.js"></script>
-<script src="vendor/satellite.min.js"></script>
 <script src="js/live-sats.js"></script>
 <script src="js/live-water.js"></script>
 <script src="js/live-flares.js"></script>
 <script src="js/live-flyover.js"></script>
+<script src="js/earthkit.js"></script>
+<script src="js/descent.js"></script>
 <script src="js/live-home.js"></script>
 <script src="js/app.js"></script>
 <script src="js/reactbits.js"></script>

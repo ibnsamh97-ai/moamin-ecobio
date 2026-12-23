@@ -20,7 +20,7 @@
     S.map.attributionControl.setPrefix(false);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri" }).addTo(S.map);
     U.labelLayers().addTo(S.map);
-    L.polyline(ECO.TIGRIS, { color: "#4fc8dc", weight: 2, opacity: 0.8 }).addTo(S.map);
+    L.polyline(ECO.TIGRIS, { color: ECO.COLD.river, weight: 2, opacity: 0.8 }).addTo(S.map);
     ECO.RESEARCH.filter(r => r.lat != null).forEach(r => {
       const m = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: "rs-pin" + (r.supervisor ? " sup" : ""), html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(S.map);
       m.bindTooltip(r.place, { className: "eco-tip" }); m.on("click", () => select(r.id)); S.markers[r.id] = m;
@@ -91,7 +91,7 @@
       return;
     }
     const row = t.rows[rowIdx];
-    U.chart(cv, { type: "line", data: { labels: t.cols, datasets: [{ label: row[0], data: row.slice(1), borderColor: ECO.COL.silt, backgroundColor: "rgba(230,174,79,0.15)", fill: true, pointRadius: 4, pointBackgroundColor: ECO.COL.silt, tension: 0.25 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false }, title: { display: true, text: "من المصفى (م1) ← إلى النهر (م5)" } } } } });
+    U.chart(cv, { type: "line", data: { labels: t.cols, datasets: [{ label: row[0], data: row.slice(1), borderColor: ECO.COL.silt, backgroundColor: ECO.tint("silt", 0.15), fill: true, pointRadius: 4, pointBackgroundColor: ECO.COL.silt, tension: 0.25 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false }, title: { display: true, text: "من المصفى (م1) ← إلى النهر (م5)" } } } } });
   }
 
   function act(r, a) {

@@ -231,7 +231,7 @@
     map.createPane("labelPane").style.zIndex = 460; map.getPane("labelPane").style.pointerEvents = "none";
     window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 9, attribution: "© OpenStreetMap © CARTO" }).addTo(map);
     window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 9, pane: "labelPane" }).addTo(map);
-    window.L.circleMarker(TIKRIT, { radius: 5, color: "#fff", weight: 2, fillColor: "#ff8f6b", fillOpacity: 1, pane: "labelPane" }).addTo(map);
+    window.L.circleMarker(TIKRIT, { radius: 5, color: "#fff", weight: 2, fillColor: ECO.COLD.rust, fillOpacity: 1, pane: "labelPane" }).addTo(map);
     S.layer = new WindLayer().addTo(map);
     map.on("click", e => {
       const [u, v] = windAt(S.t, e.latlng.lat, e.latlng.lng), s = Math.hypot(u, v), d = S.dust ? sample(S.dust, S.t, e.latlng.lat, e.latlng.lng) : NaN;

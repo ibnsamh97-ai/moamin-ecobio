@@ -105,7 +105,7 @@
     U.chart(U.$("#chart-wqi"), {
       type: "radar",
       data: { labels, datasets: [
-        { label: "تصنيف الجودة Qn", data: q, borderColor: ECO.COL.river, backgroundColor: "rgba(79,200,220,0.2)", pointRadius: 2 },
+        { label: "تصنيف الجودة Qn", data: q, borderColor: ECO.COL.river, backgroundColor: ECO.tint("river", 0.2), pointRadius: 2 },
         { label: "حد 100", data: labels.map(() => 100), borderColor: ECO.COL.crimson, borderDash: [4, 3], borderWidth: 1, fill: false, pointRadius: 0 }
       ] },
       options: { plugins: { legend: { position: "bottom" } }, scales: { r: { beginAtZero: true, suggestedMax: 150, angleLines: { color: ECO.COL.grid }, grid: { color: ECO.COL.grid }, pointLabels: { color: ECO.COL.muted, font: { size: 10, family: "IBM Plex Mono" } }, ticks: { display: false } } } }

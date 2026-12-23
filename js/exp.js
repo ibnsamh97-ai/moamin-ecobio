@@ -295,7 +295,7 @@
     const cv = U.$("#ex-contour"); if (!cv) return;
     const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, pad = { l: 64, r: 18, t: 16, b: 52 };
     ctx.clearRect(0, 0, W, H);
-    if (ix === iy) { ctx.fillStyle = "#8eaea7"; ctx.font = "14px 'IBM Plex Sans Arabic', sans-serif"; ctx.textAlign = "center"; ctx.fillText("اختر عاملين مختلفين للمحورين", W / 2, H / 2); return; }
+    if (ix === iy) { ctx.fillStyle = ECO.COL.muted; ctx.font = "14px 'IBM Plex Sans Arabic', sans-serif"; ctx.textAlign = "center"; ctx.fillText("اختر عاملين مختلفين للمحورين", W / 2, H / 2); return; }
     const lim = R.lim, n = 70, base = R.opt.x.slice(), Z = [];
     let zmin = Infinity, zmax = -Infinity;
     for (let j = 0; j <= n; j++) { Z[j] = []; for (let i = 0; i <= n; i++) { const x = base.slice(); x[ix] = -lim + 2 * lim * i / n; x[iy] = -lim + 2 * lim * j / n; const z = R.pred(x); Z[j][i] = z; zmin = Math.min(zmin, z); zmax = Math.max(zmax, z); } }
@@ -304,7 +304,7 @@
     const col = z => { let t = (z - zmin) / (zmax - zmin || 1); if (D.goal === "min") t = 1 - t; t = Math.max(0, Math.min(1, t)) * (stops.length - 1); const a = Math.floor(Math.min(t, stops.length - 2)), f = t - a; return `rgb(${stops[a].map((v, q) => Math.round(v + (stops[a + 1][q] - v) * f)).join(",")})`; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { ctx.fillStyle = col((Z[j][i] + Z[j][i + 1] + Z[j + 1][i] + Z[j + 1][i + 1]) / 4); ctx.fillRect(X(i), Y(j + 1), pw / n + 0.6, ph / n + 0.6); }
     // خطوط التساوي
-    ctx.strokeStyle = "rgba(5,17,22,.55)"; ctx.lineWidth = 1; ctx.fillStyle = "#051116"; ctx.font = "11px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+    ctx.strokeStyle = ECO.tint("ink0", 0.55); ctx.lineWidth = 1; ctx.fillStyle = ECO.COL.ink0; ctx.font = "11px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
     const levels = 8;
     for (let L_ = 1; L_ < levels; L_++) {
       const lv = zmin + (zmax - zmin) * L_ / levels; let labeled = false;
@@ -317,14 +317,14 @@
         if ((b - lv) * (c - lv) < 0) pts.push(e(P1, P2, b, c));
         if ((c - lv) * (d - lv) < 0) pts.push(e(P2, P3, c, d));
         if ((d - lv) * (a - lv) < 0) pts.push(e(P3, P0, d, a));
-        if (pts.length >= 2) { ctx.moveTo(X(pts[0][0]), Y(pts[0][1])); ctx.lineTo(X(pts[1][0]), Y(pts[1][1])); if (!labeled && i > n * 0.3 && i < n * 0.7) { ctx.save(); ctx.fillStyle = "rgba(5,17,22,.85)"; ctx.fillText(F(lv, 1), X(pts[0][0]), Y(pts[0][1]) - 3); ctx.restore(); labeled = true; } }
+        if (pts.length >= 2) { ctx.moveTo(X(pts[0][0]), Y(pts[0][1])); ctx.lineTo(X(pts[1][0]), Y(pts[1][1])); if (!labeled && i > n * 0.3 && i < n * 0.7) { ctx.save(); ctx.fillStyle = ECO.tint("ink0", 0.85); ctx.fillText(F(lv, 1), X(pts[0][0]), Y(pts[0][1]) - 3); ctx.restore(); labeled = true; } }
       }
       ctx.stroke();
     }
     // نقاط التصميم والمثلى
     const fx = D.factors[ix], fy = D.factors[iy], cx = c => X((c + lim) / (2 * lim) * n), cy = c => Y((c + lim) / (2 * lim) * n);
-    R.rows.forEach(r => { if (Math.abs(r.x[ix]) > lim + 1e-9 || Math.abs(r.x[iy]) > lim + 1e-9) return; ctx.beginPath(); ctx.arc(cx(r.x[ix]), cy(r.x[iy]), 3.2, 0, 7); ctx.fillStyle = "#051116"; ctx.fill(); ctx.strokeStyle = "#e4f1ed"; ctx.stroke(); });
-    ctx.beginPath(); ctx.arc(cx(R.opt.x[ix]), cy(R.opt.x[iy]), 7, 0, 7); ctx.strokeStyle = "#ef5a64"; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
+    R.rows.forEach(r => { if (Math.abs(r.x[ix]) > lim + 1e-9 || Math.abs(r.x[iy]) > lim + 1e-9) return; ctx.beginPath(); ctx.arc(cx(r.x[ix]), cy(r.x[iy]), 3.2, 0, 7); ctx.fillStyle = ECO.COL.ink0; ctx.fill(); ctx.strokeStyle = ECO.COL.text; ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(cx(R.opt.x[ix]), cy(R.opt.x[iy]), 7, 0, 7); ctx.strokeStyle = ECO.COL.crimson; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
     // المحاور
     ctx.fillStyle = "#c9dcd7"; ctx.font = "11px 'IBM Plex Mono', monospace";
     for (let s = 0; s <= 4; s++) { const c = -lim + 2 * lim * s / 4; ctx.textAlign = "center"; ctx.fillText(F(round(toActual(fx, c)), 3), cx(c), H - pad.b + 16); ctx.textAlign = "right"; ctx.fillText(F(round(toActual(fy, c)), 3), pad.l - 6, cy(c) + 4); }
@@ -394,8 +394,8 @@
       </section>`;
     const xs = Array.from({ length: 60 }, (_, i) => dmin + (dmax - dmin) * i / 59);
     chart("jr-chart", { type: "scatter", data: { datasets: [
-      { label: "القياس", data: pts.map(p => ({ x: p[0], y: p[1] })), backgroundColor: "#4fc8dc", pointRadius: 5 },
-      { label: "المنحنى التربيعي", data: xs.map(x => ({ x, y: a + b * x + c * x * x })), type: "line", borderColor: "#93dd8a", pointRadius: 0, borderWidth: 2 }].concat(inside ? [{ label: "المثلى", data: [{ x: vertex, y: yv }], backgroundColor: "#ef5a64", pointRadius: 7, pointStyle: "rectRot" }] : []) },
+      { label: "القياس", data: pts.map(p => ({ x: p[0], y: p[1] })), backgroundColor: ECO.COL.river, pointRadius: 5 },
+      { label: "المنحنى التربيعي", data: xs.map(x => ({ x, y: a + b * x + c * x * x })), type: "line", borderColor: ECO.COL.chloro, pointRadius: 0, borderWidth: 2 }].concat(inside ? [{ label: "المثلى", data: [{ x: vertex, y: yv }], backgroundColor: ECO.COL.crimson, pointRadius: 7, pointStyle: "rectRot" }] : []) },
       options: { maintainAspectRatio: false, scales: { x: { title: { display: true, text: "الجرعة (mg/L)" } }, y: { title: { display: true, text: `المتبقي (${J.unit})` } } } } });
   }
 
@@ -503,8 +503,8 @@
           <p>الصيغ الخطية (مثل Ce/qe مقابل Ce للانكماير) تغيّر بنية الخطأ فتعطي معاملات منحازة، وتختلف نتائجها باختلاف طريقة التحويل؛ لذلك يُنصح بالملاءمة غير الخطية ومقارنة النماذج بمعيار معلوماتي مثل AICc الذي يعاقب على زيادة المعاملات. المراجع: Foo, K.Y. & Hameed, B.H. (2010) Chem. Eng. J. 156:2–10؛ Tran, H.N. et al. (2017) Water Research 120:88–116؛ Burnham & Anderson (2002) Model Selection and Multimodel Inference.</p></details>
       </section>`;
     const xs = Array.from({ length: 80 }, (_, i) => x[0] * 0 + (Math.max(...x)) * (i + 1) / 80);
-    const cols = ["#4fc8dc", "#93dd8a", "#e6ae4f", "#b493ff", "#ee7a4f", "#a5b6ff"];
-    chart("ad-chart", { type: "scatter", data: { datasets: [{ label: "القياس", data: pts.map(p => ({ x: p[0], y: p[1] })), backgroundColor: "#e4f1ed", pointRadius: 5 }]
+    const cols = [ECO.COL.river, ECO.COL.chloro, ECO.COL.silt, ECO.COL.violet, ECO.COL.rust, ECO.COL.indigo];
+    chart("ad-chart", { type: "scatter", data: { datasets: [{ label: "القياس", data: pts.map(p => ({ x: p[0], y: p[1] })), backgroundColor: ECO.COL.text, pointRadius: 5 }]
       .concat(ok.slice(0, 4).map((z, i) => ({ label: z.m.n, data: xs.map(v => ({ x: v, y: z.f(v, z.r.p) })), type: "line", borderColor: cols[i], pointRadius: 0, borderWidth: z === best ? 2.5 : 1.5, borderDash: z === best ? [] : [5, 4] }))) },
       options: { maintainAspectRatio: false, scales: { x: { title: { display: true, text: iso ? "Ce (mg/L)" : "الزمن (دقيقة)" } }, y: { title: { display: true, text: iso ? "qe (mg/g)" : "qt (mg/g)" } } } } });
     U.$("#ad-xl").onclick = () => TB.xlsx([{ name: "النماذج", rows: [["النموذج", "المعاملات", "R²", "R² المعدّل", "RMSE", "χ²", "AICc", "وزن أكايكي", "ملاحظة"]].concat(ok.map(z => [z.m.n, z.m.p.map((pn, i) => `${pn} = ${z.r.p[i]} ± ${z.r.se[i]}`).join(" ; "), z.r.r2, z.r.adj, z.r.rmse, z.r.chi2, z.r.aicc, z.r.wAicc, extra(z)])) },
@@ -538,7 +538,7 @@
     const head = rows[0], body = rows.slice(1).map(r => r.map(TB.num)).filter(r => isFinite(r[0]));
     const series = head.slice(1).map((h, j) => ({ name: String(h || `معاملة ${j + 1}`), pts: body.map(r => [r[0], r[j + 1]]).filter(p => isFinite(p[1])) })).filter(s => s.pts.length >= 4);
     if (!series.length) { out.innerHTML = `<div class="notice warn">${ico("i-warn")}<span>لا توجد معاملة فيها 4 قيم رقمية على الأقل.</span></div>`; return; }
-    const cols = ["#4fc8dc", "#93dd8a", "#e6ae4f", "#b493ff", "#ee7a4f", "#a5b6ff", "#ef5a64"];
+    const cols = [ECO.COL.river, ECO.COL.chloro, ECO.COL.silt, ECO.COL.violet, ECO.COL.rust, ECO.COL.indigo, ECO.COL.crimson];
     if (C.mode === "decay") {
       const res = series.map(s => {
         const t = s.pts.map(p => p[0]), c = s.pts.map(p => p[1]), c0 = c[0] || Math.max(...c);

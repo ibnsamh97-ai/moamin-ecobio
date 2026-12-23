@@ -15,7 +15,7 @@
   const ico = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const F = (v, d = 2) => (isFinite(v) ? U.fmt(v, d) : "—");
   const F2 = v => (isFinite(v) ? v.toFixed(2) : "—");
-  const PAL = ["#4fc8dc", "#e6ae4f", "#93dd8a", "#b493ff", "#ee7a4f", "#f08fb8", "#e8d35a", "#ef5a64", "#a5b6ff", "#c98b5a"];
+  const PAL = [ECO.COL.river, ECO.COL.silt, ECO.COL.chloro, ECO.COL.violet, ECO.COL.rust, "#f08fb8", ECO.COL.olive, ECO.COL.crimson, ECO.COL.indigo, "#c98b5a"];
   const RAW = (ECO.DB_BASE || "https://ecobioai.moaminbio.workers.dev/v1/db/") + "api/";
   const QMAX = 400;           // أقصى عدد عيّنات للتجميع الهرمي للعيّنات
   const pfmt = p => (!isFinite(p) ? "—" : p < 0.001 ? "< 0.001" : "= " + p.toFixed(3));
@@ -304,7 +304,7 @@
   /* خلايا ملوّنة حسب القيمة: الموجب أزرق والسالب برتقالي */
   const heat = (v, strongAt = 0.75) => {
     if (!isFinite(v)) return `<td class="num">—</td>`;
-    const a = Math.min(1, Math.abs(v)), bg = v >= 0 ? `rgba(79,200,220,${(a * 0.5).toFixed(3)})` : `rgba(238,122,79,${(a * 0.5).toFixed(3)})`;
+    const a = Math.min(1, Math.abs(v)), bg = v >= 0 ? `rgba(${ECO.RGB.river},${(a * 0.5).toFixed(3)})` : `rgba(${ECO.RGB.rust},${(a * 0.5).toFixed(3)})`;
     const cls = Math.abs(v) >= strongAt ? "s" : Math.abs(v) >= 0.5 ? "m" : Math.abs(v) < 0.3 ? "w" : "";
     return `<td class="num src-h ${cls}" style="background:${bg}">${v.toFixed(2)}</td>`;
   };
