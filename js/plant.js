@@ -390,7 +390,7 @@
 
     // الرسم: النسبة المتبقية من كل ملوث بعد كل مرحلة
     const series = shown.filter(p => !p.log && steps.some(s => s.mod.includes(p.k)));
-    const COLS = { bod: ECO.COL.silt, tss: ECO.COL.muted, nh4: ECO.COL.river, tp: ECO.COL.chloro, pb: ECO.COL.violet, cd: ECO.COL.crimson, ni: ECO.COL.rust, cu: ECO.COL.olive, cod: "#7fb6c4" };
+    const COLS = { bod: ECO.COL.silt, tss: ECO.COL.muted, nh4: ECO.COL.river, tp: ECO.COL.chloro, pb: ECO.COL.violet, cd: ECO.COL.crimson, ni: ECO.COL.rust, cu: "#e8d35a", cod: "#7fb6c4" };
     const cfg = series.length ? {
       type: "line",
       data: { labels: steps.map(s => s.short), datasets: series.map(p => ({ label: p.sym, data: steps.map(s => U.isNum(s.o[p.k]) ? s.o[p.k] / steps[0].o[p.k] * 100 : null), borderColor: COLS[p.k], backgroundColor: COLS[p.k], tension: 0.25, pointRadius: 4, borderWidth: 2 })) },

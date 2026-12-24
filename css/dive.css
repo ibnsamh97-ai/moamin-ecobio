@@ -1,0 +1,50 @@
+/* =====================================================================
+   EcoBio AI — واجهة الرئيسية التي تنزل من المدار إلى تكريت (js/dive.js)
+   المشهد لاصق خلف النص، والنص يمر فوقه مروراً عادياً. بعد تكريت تكمل الصفحة.
+   ===================================================================== */
+.hx { display: block; overflow: visible; overflow: clip; min-height: 0; }
+.hx::after { display: none; }
+.hx-bg { position: absolute; inset: 0; z-index: 0; }
+.hx-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #050a0c; }
+.hx canvas.globe { position: absolute; order: 0; inset: 0; width: 100%; height: 100%; }
+.hx-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(270deg, rgba(5, 17, 22, .96) 0%, rgba(5, 17, 22, .84) 32%, rgba(5, 17, 22, 0) 60%), linear-gradient(0deg, var(--ink-0) 0%, rgba(5, 17, 22, 0) 24%); }
+.hx-in { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); grid-template-rows: 100svh 55svh 100svh; align-items: center; padding-block: 0; }
+.hx-copy { grid-area: 1 / 1; padding-top: var(--header-h); }
+.hx-arrive { grid-area: 3 / 1; max-width: 560px; }
+.hx-data { grid-area: 1 / 2 / -1; position: sticky; bottom: 40px; }
+.hx-down { grid-area: 1 / 1 / 2 / -1; align-self: end; justify-self: center; margin-bottom: 26px; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; font: 500 .92rem var(--f-body); color: var(--text); background: rgba(8, 26, 32, .82); box-shadow: inset 0 0 0 1px rgba(79, 200, 220, .4); cursor: pointer; transition: opacity .35s, box-shadow .25s; }
+.hx-down svg { width: 18px; height: 18px; color: var(--river); }
+.hx-down:hover { box-shadow: inset 0 0 0 1px var(--river); }
+.hx-down.gone { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .hx-down svg { animation: hxDown 1.8s var(--e-std) infinite; } @keyframes hxDown { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } } }
+.hx-arrive h2 { font-size: clamp(1.9rem, 3.1vw, 2.9rem); font-weight: 700; line-height: 1.3; }
+.hx-arrive p { margin-top: 14px; max-width: 48ch; font-size: clamp(1rem, 1.2vw, 1.12rem); line-height: 1.85; color: rgba(232, 243, 240, .8); }
+.hx-arrive .hx-pass { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(79, 200, 220, .08); box-shadow: inset 0 0 0 1px rgba(79, 200, 220, .28); font-size: .96rem; line-height: 1.6; max-width: 480px; }
+.hx-arrive .hx-pass[hidden] { display: none; }
+.hx-pass svg { width: 22px; height: 22px; flex: none; color: var(--river); } .hx-pass b { color: #fff; font-weight: 600; }
+.hx-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hx-arrive .hx-credit { font-size: .74rem; color: var(--muted); margin-top: 18px; } .hx-credit a { color: inherit; text-decoration: underline; }
+.hx-alt { position: absolute; z-index: 1; left: max(24px, calc((100vw - 1320px) / 2 + 24px)); top: calc(var(--header-h) + 22px); display: grid; opacity: 0; transition: opacity .4s; color: var(--text); text-align: left; text-shadow: 0 0 8px #050a0c; }
+.hx-alt small { font-size: .8rem; color: rgba(232, 243, 240, .8); } .hx-alt b { font: 600 1.7rem/1.25 var(--f-mono); font-variant-numeric: tabular-nums; }
+.ds-tag.is-st, .ds-tag.is-home { margin: -11px 0 0 -4px; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 9px; }
+.ds-tag.is-st i { width: 8px; } .ds-tag.is-home i { width: 14px; }
+.ds-tag.is-home { font: 700 1.12rem var(--f-display); color: #fff; }
+
+/* تقليل الحركة، أو متصفح بلا WebGL: الواجهة شاشة واحدة ثابتة */
+.hx.is-still .hx-in { grid-template-rows: 100svh; } .hx.is-still .hx-arrive, .hx.is-still .hx-down { display: none; }
+.hx.no-gl .hx-stage { background: #050a0c url(../assets/earth/day-2k.webp) 62% 40% / 240% no-repeat; }
+
+@media (max-width: 1100px) {
+  .hx { display: block; }
+  .hx-in { display: block; padding: 0; max-width: none; }
+  .hx-stage::after { background: linear-gradient(0deg, var(--ink-0) 0%, rgba(5, 17, 22, 0) 16%); }
+  .hx-copy { padding: calc(var(--header-h) + 22px) max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
+  .hx-down { display: none; }
+  .hx-arrive { max-width: none; margin-top: 128svh; padding: 110px max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); background: linear-gradient(rgba(5, 17, 22, 0), rgba(5, 17, 22, .9) 110px, var(--ink-0)); }
+  .hx-go .btn { flex: 1 1 auto; justify-content: center; }
+  .hx-data { position: relative; bottom: auto; margin-top: 0; padding-top: 22px; background: var(--ink-0); }
+  .hx canvas.globe { height: 100%; }
+  .hx-alt { left: 16px; top: calc(var(--header-h) + 8px); } .hx-alt b { font-size: 1.3rem; } .hx-alt small { font-size: .74rem; }
+  .hx.is-still .hx-data { margin-top: min(330px, 80vw); }
+}

@@ -31,12 +31,12 @@
   /* ------------------------------------------------------------------
      مسميات ثابتة
   ------------------------------------------------------------------ */
-  const DCOL = { shirqat: ECO.COL.violet, baiji: ECO.COL.rust, tikrit: ECO.COL.river, dour: ECO.COL.chloro, samarra: ECO.COL.silt, balad: "#f08fb8" };
+  const DCOL = { shirqat: "#b493ff", baiji: "#ee7a4f", tikrit: "#4fc8dc", dour: "#93dd8a", samarra: "#e6ae4f", balad: "#f08fb8" };
   const MODEL = { persistence: "الاستمرارية (خط الأساس)", ridge: "انحدار Ridge", random_forest: "الغابة العشوائية", gradient_boosting: "التعزيز التدرّجي", mlp: "شبكة عصبية MLP", cams: "توقّع CAMS" };
   const KIND = {
-    refinery: ["مصفاة نفط", ECO.COL.crimson], oil_facility: ["منشأة نفطية", ECO.COL.rust], power_plant: ["محطة كهرباء", ECO.COL.silt],
-    wastewater: ["محطة معالجة مياه صرف", ECO.COL.river], landfill: ["مكبّ نفايات", ECO.COL.violet], oil_well: ["بئر نفط", "#c98b5a"],
-    oil_storage: ["خزّان نفط", "#f2b27a"], quarry: ["مقلع", "#9aa7a4"], works: ["معمل", ECO.COL.olive], industrial: ["منطقة صناعية", ECO.COL.slate]
+    refinery: ["مصفاة نفط", "#ef5a64"], oil_facility: ["منشأة نفطية", "#ee7a4f"], power_plant: ["محطة كهرباء", "#e6ae4f"],
+    wastewater: ["محطة معالجة مياه صرف", "#4fc8dc"], landfill: ["مكبّ نفايات", "#b493ff"], oil_well: ["بئر نفط", "#c98b5a"],
+    oil_storage: ["خزّان نفط", "#f2b27a"], quarry: ["مقلع", "#9aa7a4"], works: ["معمل", "#e8d35a"], industrial: ["منطقة صناعية", "#c4d3cf"]
   };
   /* عمود كل معيار في جداول القاعدة: [الجدول، العمود، شهري؟] */
   const COLS = {
@@ -266,7 +266,7 @@
   const CH = {};
   function chart(panel, canvas, cfg) { const c = U.chart(canvas, cfg); if (c) (CH[panel] = CH[panel] || []).push(c); return c; }
   function clearCharts(panel) { (CH[panel] || []).forEach(c => { try { c.destroy(); } catch (e) { /* */ } }); CH[panel] = []; }
-  const limitLine = (labels, v, text) => ({ type: "line", label: text, data: labels.map(() => v), borderColor: ECO.tint("crimson", 0.75), borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0, fill: false, tension: 0, order: 9 });
+  const limitLine = (labels, v, text) => ({ type: "line", label: text, data: labels.map(() => v), borderColor: "rgba(239,90,100,.75)", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0, fill: false, tension: 0, order: 9 });
   const xTicks = { maxTicksLimit: 8, maxRotation: 0, autoSkip: true };
 
   /* ------------------------------------------------------------------
@@ -343,10 +343,10 @@
       chart("overview", U.$("#db-ov-c"), {
         type: "line",
         data: { labels, datasets: [
-          { label: "تقدير CAMS (نموذج)", data: hist.map(r => r.pm2_5).concat(fDates.map(() => null)), borderColor: ECO.COL.river, backgroundColor: ECO.tint("river", 0.12), fill: true, borderWidth: 1.6 },
+          { label: "تقدير CAMS (نموذج)", data: hist.map(r => r.pm2_5).concat(fDates.map(() => null)), borderColor: ECO.COL.river, backgroundColor: "rgba(79,200,220,.12)", fill: true, borderWidth: 1.6 },
           { label: "توقّع نموذجنا", data: pad(fDates.map(x => FC[x].best ? FC[x].best.value : null)), borderColor: ECO.COL.chloro, pointRadius: 4, pointBackgroundColor: ECO.COL.chloro, showLine: false },
-          { label: "مدى التوقّع 80%", data: pad(fDates.map(x => FC[x].best ? FC[x].best.hi : null)), borderColor: ECO.tint("chloro", 0.35), pointRadius: 2, pointStyle: "line", showLine: false },
-          { label: " ", data: pad(fDates.map(x => FC[x].best ? FC[x].best.lo : null)), borderColor: ECO.tint("chloro", 0.35), pointRadius: 2, pointStyle: "line", showLine: false },
+          { label: "مدى التوقّع 80%", data: pad(fDates.map(x => FC[x].best ? FC[x].best.hi : null)), borderColor: "rgba(147,221,138,.35)", pointRadius: 2, pointStyle: "line", showLine: false },
+          { label: " ", data: pad(fDates.map(x => FC[x].best ? FC[x].best.lo : null)), borderColor: "rgba(147,221,138,.35)", pointRadius: 2, pointStyle: "line", showLine: false },
           { label: "توقّع CAMS", data: pad(fDates.map(x => FC[x].cams ? FC[x].cams.value : null)), borderColor: ECO.COL.silt, pointRadius: 4, pointStyle: "rectRot", pointBackgroundColor: ECO.COL.silt, showLine: false },
           limitLine(labels, 15, "حد الصحة العالمية 15")
         ] },
@@ -447,18 +447,18 @@
     S.mapG.clearLayers();
     const src = q("SELECT * FROM pollution_sources WHERE district_id = ? AND lat IS NOT NULL", [d.id]);
     src.forEach(s => {
-      const k = KIND[s.kind] || [s.kind, ECO.COL.slate];
-      L.circleMarker([s.lat, s.lon], { radius: 5, color: ECO.COLD.ink0, weight: 1, fillColor: k[1], fillOpacity: 0.95 })
+      const k = KIND[s.kind] || [s.kind, "#c4d3cf"];
+      L.circleMarker([s.lat, s.lon], { radius: 5, color: "#041114", weight: 1, fillColor: k[1], fillOpacity: 0.95 })
         .bindTooltip(`${esc(k[0])}${s.name ? " · " + esc(s.name) : ""}${U.isNum(s.dist_river_km) ? ` · ${U.fmt(s.dist_river_km, 1)} كم عن النهر` : ""}`).addTo(S.mapG);
     });
     L.circleMarker([d.lat, d.lon], { radius: 8, color: "#fff", weight: 2, fillColor: DCOL[d.id] || ECO.COL.river, fillOpacity: 1 }).bindTooltip("مركز " + esc(d.name_ar), { permanent: true, direction: "top", className: "db-tip" }).addTo(S.mapG);
-    if (d.river_lat != null) L.circleMarker([d.river_lat, d.river_lon], { radius: 5, color: ECO.COL.river, weight: 2, fillColor: ECO.COLD.ink0, fillOpacity: 1 }).bindTooltip("نقطة النهر المعتمدة للقضاء").addTo(S.mapG);
+    if (d.river_lat != null) L.circleMarker([d.river_lat, d.river_lon], { radius: 5, color: ECO.COL.river, weight: 2, fillColor: "#041114", fillOpacity: 1 }).bindTooltip("نقطة النهر المعتمدة للقضاء").addTo(S.mapG);
     const pts = [[d.lat, d.lon]].concat(d.river_lat != null ? [[d.river_lat, d.river_lon]] : []);
     S.map.fitBounds(L.latLngBounds(pts).pad(0.5), { maxZoom: 12 });
     if (S.map.getZoom() > 12) S.map.setZoom(12);
     if (S.map.getZoom() < 10) S.map.setView([d.lat, d.lon], 11);
     const kinds = {}; src.forEach(s => { kinds[s.kind] = (kinds[s.kind] || 0) + 1; });
-    U.$("#db-map-leg").innerHTML = Object.keys(kinds).length ? Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<span><i style="background:${(KIND[k] || [0, ECO.COL.slate])[1]}"></i>${esc((KIND[k] || [k])[0])} ${N(c, 0)}</span>`).join("")
+    U.$("#db-map-leg").innerHTML = Object.keys(kinds).length ? Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<span><i style="background:${(KIND[k] || [0, "#c4d3cf"])[1]}"></i>${esc((KIND[k] || [k])[0])} ${N(c, 0)}</span>`).join("")
       : `<span class="muted">لا توجد مصادر تلوث مرسومة في OpenStreetMap ضمن 30 كم.</span>`;
     setTimeout(() => S.map.invalidateSize(), 60);
     if (!S.tigris) {
@@ -603,8 +603,8 @@
       chart("ground", U.$("#db-g-st"), { type: "line", data: { labels: vs.map(r => r.date), datasets: [
         { label: "المقاس فعلاً (العظمى)", data: vs.map(r => r.t_max), borderColor: ECO.COL.crimson, borderWidth: 1.8, pointRadius: 0 },
         { label: "نموذج ERA5 (العظمى)", data: vs.map(r => r.era5_t_max), borderColor: ECO.COL.river, borderDash: [5, 4], borderWidth: 1.4, pointRadius: 0 },
-        { label: "المقاس فعلاً (الصغرى)", data: vs.map(r => r.t_min), borderColor: ECO.COL.silt, borderWidth: 1.2, pointRadius: 0 },
-        { label: "نموذج ERA5 (الصغرى)", data: vs.map(r => r.era5_t_min), borderColor: ECO.COL.indigo, borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0 }] },
+        { label: "المقاس فعلاً (الصغرى)", data: vs.map(r => r.t_min), borderColor: "#e6ae4f", borderWidth: 1.2, pointRadius: 0 },
+        { label: "نموذج ERA5 (الصغرى)", data: vs.map(r => r.era5_t_min), borderColor: "#a5b6ff", borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0 }] },
         options: { interaction: { mode: "index", intersect: false }, scales: { x: { ticks: xTicks } } } });
       U.$("#db-g-st-cap").innerHTML = pr.length ? `على ${N(pr.length, 0)} يوماً: متوسط الخطأ المطلق للعظمى ${NU(mae, 1, "°C")}، و${bias > 0 ? `النموذج <b>أبرد</b> من الواقع بـ ${NU(bias, 1, "°C")} في المتوسط` : `النموذج <b>أحرّ</b> من الواقع بـ ${NU(-bias, 1, "°C")} في المتوسط`}. أرشيف ERA5 يتأخر نحو 5 أيام فتنقص الأيام الأخيرة من خطه.` : "";
     }
@@ -615,8 +615,8 @@
       const bx = {}, bn = {}; B.forEach(r => { (r.var === "t_max" ? bx : bn)[r.month] = r; });
       U.$("#db-g-bias-h").textContent = `خطأ نموذج ERA5 في ${cal.name_ar} لكل شهر`;
       chart("ground", U.$("#db-g-bias"), { type: "bar", data: { labels: MONTHS, datasets: [
-        { label: "العظمى", data: MONTHS.map((_, i) => bx[i + 1] ? bx[i + 1].bias : null), backgroundColor: ECO.tint("crimson", 0.75), borderRadius: 3 },
-        { label: "الصغرى", data: MONTHS.map((_, i) => bn[i + 1] ? bn[i + 1].bias : null), backgroundColor: ECO.tint("indigo", 0.75), borderRadius: 3 }] },
+        { label: "العظمى", data: MONTHS.map((_, i) => bx[i + 1] ? bx[i + 1].bias : null), backgroundColor: "rgba(239,90,100,.75)", borderRadius: 3 },
+        { label: "الصغرى", data: MONTHS.map((_, i) => bn[i + 1] ? bn[i + 1].bias : null), backgroundColor: "rgba(165,182,255,.75)", borderRadius: 3 }] },
         options: { scales: { x: { ticks: { maxRotation: 60, minRotation: 45, font: { size: 10 } } } } } });
       const worst = Object.values(bx).sort((a, b) => Math.abs(b.bias) - Math.abs(a.bias))[0];
       const nd = q1("SELECT COUNT(*) n, MIN(date) a, MAX(date) b FROM station_daily WHERE station_id = ? AND t_max IS NOT NULL AND era5_t_max IS NOT NULL", [cal.id]);
@@ -629,8 +629,8 @@
       U.$("#db-g-dust-h").textContent = `الغبار في ${now.name_ar}: المرصود فعلاً مقابل نموذج CAMS`;
       if (rows.length) {
         chart("ground", U.$("#db-g-dust"), { type: "bar", data: { labels: rows.map(r => fM(r.m)), datasets: [
-          { label: "أيام رُصد فيها غبار فعلاً", data: rows.map(r => r.obs), backgroundColor: ECO.tint("silt", 0.85), borderRadius: 3 },
-          { label: "أيام قدّر فيها CAMS غباراً ≥ 100", data: rows.map(r => r.cams), backgroundColor: ECO.tint("river", 0.6), borderRadius: 3 }] },
+          { label: "أيام رُصد فيها غبار فعلاً", data: rows.map(r => r.obs), backgroundColor: "rgba(230,174,79,.85)", borderRadius: 3 },
+          { label: "أيام قدّر فيها CAMS غباراً ≥ 100", data: rows.map(r => r.cams), backgroundColor: "rgba(79,200,220,.6)", borderRadius: 3 }] },
           options: { scales: { x: { ticks: { maxRotation: 60, minRotation: 45, font: { size: 10 } } } } } });
         const T = q1("SELECT SUM(dust_hours > 0) obs, SUM(dust_hours > 0 AND cams_dust >= 100) hit, SUM(cams_dust >= 100) cams, SUM(cams_dust >= 100 AND dust_hours = 0) fa, COUNT(*) n FROM station_daily WHERE station_id = ? AND cams_dust IS NOT NULL AND dust_hours IS NOT NULL", [now.id]);
         U.$("#db-g-dust-cap").innerHTML = T && T.obs ? `منذ آب 2022: رصدت المحطة غباراً أو رمالاً في ${N(T.obs, 0)} يوماً من ${N(T.n, 0)}. قدّر النموذج غباراً عالياً في ${N(100 * T.hit / T.obs, 0)}% من هذه الأيام، وقدّره في ${N(T.fa, 0)} يوماً لم يُرصد فيها غبار. هذا يبيّن لماذا نعامل أرقام غبار CAMS كتقدير لا كقياس.` : "";
@@ -651,9 +651,9 @@
           ${row("نموذجنا", L)}${row("CAMS (غبار ≥ 100)", C)}${row("اليوم مثل أمس", Pe)}</tbody></table></div>
         <p class="db-cap">اختُبر على سنة لم يرها النموذج (${fD(L.test_from)} ← ${fD(L.test_to)}، ${N(L.n_test, 0)} يوماً فيها ${N(L.n_events, 0)} يوم غبار مرصود في بغداد وأربيل وكركوك). CSI مؤشر النجاح: 1 مثالي و0 فاشل. «كشف» = نسبة أيام الغبار الحقيقية التي نبّه عليها، و«إنذار كاذب» = نسبة تنبيهاته التي لم يُرصد فيها غبار. التوقع ليوم واحد صعب في كل العالم، والرقم المهم أن نموذجنا ${L.csi > (C ? C.csi : 0) ? `أدق من CAMS بنحو ${N(L.csi / Math.max(0.01, C.csi), 1)} مرة` : "لم يتفوق على CAMS بعد"}. يُطبَّق على ${esc(d.name_ar)} بقيم CAMS والطقس عند القضاء وبرصد أقرب محطة لليوم السابق.</p>` : ""}`;
       if (P.length) chart("ground", U.$("#db-g-dm-c"), { type: "line", data: { labels: P.map(r => r.date), datasets: [
-        { label: "احتمال الغبار (نموذجنا) %", data: P.map(r => 100 * r.prob), borderColor: ECO.COL.silt, backgroundColor: ECO.tint("silt", 0.15), fill: true, borderWidth: 1.6, pointRadius: P.map(r => r.kind === "forecast" ? 4 : 0), yAxisID: "y" },
-        { type: "bar", label: "رُصد غبار فعلاً في أقرب محطة", data: P.map(r => r.obs_dust === 1 ? 100 : null), backgroundColor: ECO.tint("crimson", 0.55), barPercentage: 1, categoryPercentage: 1, yAxisID: "y" },
-        { label: "غبار CAMS µg/m³", data: P.map(r => r.cams_dust), borderColor: ECO.tint("river", 0.6), borderWidth: 1, pointRadius: 0, yAxisID: "y2" }] },
+        { label: "احتمال الغبار (نموذجنا) %", data: P.map(r => 100 * r.prob), borderColor: ECO.COL.silt, backgroundColor: "rgba(230,174,79,.15)", fill: true, borderWidth: 1.6, pointRadius: P.map(r => r.kind === "forecast" ? 4 : 0), yAxisID: "y" },
+        { type: "bar", label: "رُصد غبار فعلاً في أقرب محطة", data: P.map(r => r.obs_dust === 1 ? 100 : null), backgroundColor: "rgba(239,90,100,.55)", barPercentage: 1, categoryPercentage: 1, yAxisID: "y" },
+        { label: "غبار CAMS µg/m³", data: P.map(r => r.cams_dust), borderColor: "rgba(79,200,220,.6)", borderWidth: 1, pointRadius: 0, yAxisID: "y2" }] },
         options: { interaction: { mode: "index", intersect: false }, scales: { x: { ticks: xTicks }, y: { position: "right", min: 0, max: 100, title: { display: true, text: "%" } }, y2: { position: "left", grid: { display: false }, beginAtZero: true } } } });
     }
 
@@ -670,7 +670,7 @@
   /* ------------------------------------------------------------------
      من الفضاء: غازات Sentinel-5P، حرائق MODIS وحرق الغاز، الغطاء النباتي، حرارة ماء دجلة
   ------------------------------------------------------------------ */
-  const GASN = { no2: ["ثاني أكسيد النتروجين NO₂", "عمود التروبوسفير، من المصافي ومحطات الكهرباء والمرور", ECO.COL.rust], so2: ["ثاني أكسيد الكبريت SO₂", "العمود الكلي، من حرق النفط الثقيل والمصافي (قياسه ضعيف الدقة قرب الصفر)", ECO.COL.silt], co: ["أول أكسيد الكربون CO", "العمود الكلي، من الاحتراق غير الكامل", ECO.COL.violet] };
+  const GASN = { no2: ["ثاني أكسيد النتروجين NO₂", "عمود التروبوسفير، من المصافي ومحطات الكهرباء والمرور", "#ee7a4f"], so2: ["ثاني أكسيد الكبريت SO₂", "العمود الكلي، من حرق النفط الثقيل والمصافي (قياسه ضعيف الدقة قرب الصفر)", "#e6ae4f"], co: ["أول أكسيد الكربون CO", "العمود الكلي، من الاحتراق غير الكامل", "#b493ff"] };
   function sen(xs, ys) {   // ميل ثيل–سن واختبار مان–كندال (ثابت أمام القيم الشاذة)
     const n = xs.length; if (n < 8) return null;
     const sl = []; let S0 = 0;
@@ -720,7 +720,7 @@
       const T = q1("SELECT COUNT(*) n, MIN(date) a, MAX(date) b, SUM(near_kind IS NOT NULL) nf FROM fire_pixels WHERE district_id = ?", [d.id]);
       U.$("#db-s-fire").innerHTML = `<div class="panel-h"><h3>الحرائق المرصودة حول ${esc(d.name_ar)}</h3><span class="sub">MODIS Terra وAqua · بكسل 1 كم</span></div>
         ${F.length ? `<div class="chart-box sm"><canvas id="db-s-fc"></canvas></div><p class="db-cap">${N(T.n, 0)} رصد حريق ضمن 40 كم (${fD(T.a)} ← ${fD(T.b)})، منها ${N(T.nf, 0)} على بعد 2 كم أو أقل من منشأة نفطية أو صناعية مرسومة. الحرائق الصيفية المتفرقة غالباً حرق مخلفات زراعية أو نفايات.</p>` : `<p class="empty">لم تُرصد حرائق بعد في الأرشيف المعالَج.</p>`}`;
-      if (F.length) chart("sat", U.$("#db-s-fc"), { type: "bar", data: { labels: F.map(r => fM(r.m)), datasets: [{ label: "قرب منشأة", data: F.map(r => r.nf), backgroundColor: ECO.tint("crimson", 0.8), stack: "a" }, { label: "حرائق أخرى", data: F.map(r => r.n - r.nf), backgroundColor: ECO.tint("silt", 0.7), stack: "a" }] },
+      if (F.length) chart("sat", U.$("#db-s-fc"), { type: "bar", data: { labels: F.map(r => fM(r.m)), datasets: [{ label: "قرب منشأة", data: F.map(r => r.nf), backgroundColor: "rgba(239,90,100,.8)", stack: "a" }, { label: "حرائق أخرى", data: F.map(r => r.n - r.nf), backgroundColor: "rgba(230,174,79,.7)", stack: "a" }] },
         options: { scales: { x: { stacked: true, ticks: xTicks }, y: { stacked: true } } } });
       const H0 = q("SELECT * FROM fire_hotspots WHERE district_id = ? ORDER BY days_365 DESC", [d.id]), H = [];
       H0.forEach(h => { const c = H.find(x => km(x.lat, x.lon, h.lat, h.lon) <= 4); if (c) { c.n++; c.mx = Math.max(c.mx, h.days_365); if (!c.name && h.near_name) c.name = h.near_name; if (h.last_date > c.last) c.last = h.last_date; c.frp.push(h.mean_frp); } else H.push({ lat: h.lat, lon: h.lon, n: 1, mx: h.days_365, name: h.near_name, kind: h.near_kind, last: h.last_date, frp: [h.mean_frp] }); });
@@ -758,8 +758,8 @@
       U.$("#db-s-ndvi").parentNode.after(box);
       if (R.length) chart("sat", U.$("#db-s-rq"), { type: "line", data: { labels: R.map(r => fM(r.month)), datasets: [
         { label: "تقدير النموذج", data: R.map(r => r.value), borderColor: ECO.COL.silt, borderWidth: 1.6, pointRadius: 0 },
-        { label: "مدى 80%", data: R.map(r => r.hi), borderColor: ECO.tint("silt", 0.25), pointRadius: 0, borderWidth: 1, fill: "+1", backgroundColor: ECO.tint("silt", 0.1) },
-        { label: " ", data: R.map(r => r.lo), borderColor: ECO.tint("silt", 0.25), pointRadius: 0, borderWidth: 1 },
+        { label: "مدى 80%", data: R.map(r => r.hi), borderColor: "rgba(230,174,79,.25)", pointRadius: 0, borderWidth: 1, fill: "+1", backgroundColor: "rgba(230,174,79,.1)" },
+        { label: " ", data: R.map(r => r.lo), borderColor: "rgba(230,174,79,.25)", pointRadius: 0, borderWidth: 1 },
         { label: "مرصود (Sentinel-2)", data: R.map(r => r.observed), borderColor: ECO.COL.river, backgroundColor: ECO.COL.river, showLine: false, pointRadius: 4 }] },
         options: { plugins: { legend: { labels: { filter: i => i.text.trim() } } }, scales: { x: { ticks: xTicks } } } });
     }
@@ -888,8 +888,8 @@
       const m = L.map(U.$("#db-plan-map"), { scrollWheelZoom: false }); const b = ECO.BASEMAPS.find(x => x.id === "esri") || ECO.BASEMAPS[0];
       L.tileLayer(b.url, { maxNativeZoom: b.max, maxZoom: 18, attribution: b.attr, crossOrigin: true }).addTo(m);
       lines.forEach(ln => L.polyline(ln, { color: ECO.COL.river, weight: 3, opacity: 0.8 }).addTo(m));
-      proj.forEach(({ s }) => L.circleMarker([s.lat, s.lon], { radius: 5, color: ECO.COLD.ink0, weight: 1, fillColor: (KIND[s.kind] || [0, ECO.COLD.slate])[1], fillOpacity: 0.95 }).bindTooltip(esc((KIND[s.kind] || [s.kind])[0]) + (s.name ? " · " + esc(s.name) : "")).addTo(m));
-      const COLK = { ref: ECO.COL.chloro, up: ECO.COL.river, down: ECO.COL.crimson, mix: ECO.COL.silt, city: ECO.COL.violet, end: ECO.COL.slate };
+      proj.forEach(({ s }) => L.circleMarker([s.lat, s.lon], { radius: 5, color: "#041114", weight: 1, fillColor: (KIND[s.kind] || [0, "#c4d3cf"])[1], fillOpacity: 0.95 }).bindTooltip(esc((KIND[s.kind] || [s.kind])[0]) + (s.name ? " · " + esc(s.name) : "")).addTo(m));
+      const COLK = { ref: "#93dd8a", up: "#4fc8dc", down: "#ef5a64", mix: "#e6ae4f", city: "#b493ff", end: "#c4d3cf" };
       pts.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 7, color: "#fff", weight: 2, fillColor: COLK[p.kind], fillOpacity: 1 }).bindTooltip(`${p.id}: ${esc(p.why)}`).addTo(m));
       m.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(0.25));
       setTimeout(() => m.invalidateSize(), 80);
@@ -1100,7 +1100,7 @@
     if (!R.length) return "";
     const share = {}; let tot = 0;
     q("SELECT cluster, COUNT(*) n FROM air_regime_daily WHERE district_id = ? AND date > date((SELECT MAX(date) FROM air_regime_daily), '-365 day') GROUP BY cluster", [did]).forEach(r => { share[r.cluster] = r.n; tot += r.n; });
-    const pal = [ECO.COL.river, ECO.COL.silt, ECO.COL.chloro, ECO.COL.crimson, ECO.COL.violet, ECO.COL.slate];
+    const pal = ["#4fc8dc", "#e6ae4f", "#93dd8a", "#ef5a64", "#b493ff", "#c4d3cf"];
     S.regPal = pal;
     return `<div class="panel"><div class="panel-h"><h3>أنماط الهواء اليومية</h3><span class="sub">K-Means على ${N(R.reduce((s, r) => s + r.n_days, 0), 0)} يوماً من كل الأقضية</span></div>
       <div class="db-regs">${R.map(r => { const c = JSON.parse(r.centroid_json || "{}"); return `<div class="db-reg" style="--rc:${pal[r.cluster % pal.length]}"><b><i></i>${esc(r.label_ar)}</b>
@@ -1410,7 +1410,7 @@ df &lt;- read.csv("${base}tikrit/air.csv")
     const nf = B.reduce((s, r) => s + (r.fi ? r.fi.n : 0), 0); if (B.some(r => r.fi)) hi.push(`رصدت أقمار MODIS ${nf} بكسل حريق أو شعلة ضمن 40 كم من مراكز الأقضية.`);
     const daily = q("SELECT district_id id, date, pm2_5 FROM air_daily WHERE substr(date,1,7) = ? ORDER BY date", [ym]);
     const days = Array.from(new Set(daily.map(r => r.date))).sort(), by = {}; daily.forEach(r => { (by[r.id] = by[r.id] || {})[r.date] = r.pm2_5; });
-    const pal = S.D.map(d => (DCOL[d.id] || "#127d8f").replace(ECO.COL.river, "#127d8f").replace(ECO.COL.chloro, "#3f9a35").replace(ECO.COL.silt, "#b77b13"));
+    const pal = S.D.map(d => (DCOL[d.id] || "#127d8f").replace("#4fc8dc", "#127d8f").replace("#93dd8a", "#3f9a35").replace("#e6ae4f", "#b77b13"));
     const ch1 = ECO.report.chartImage({ type: "line", data: { labels: days.map(x => x.slice(8)), datasets: S.D.map((d, i) => ({ label: d.name_ar, data: days.map(x => (by[d.id] || {})[x] ?? null), borderColor: pal[i], borderWidth: 1.6, pointRadius: 0 })).concat([{ label: "حد WHO 15", data: days.map(() => 15), borderColor: "#c0392b", borderDash: [6, 4], pointRadius: 0 }]) }, options: { scales: { y: { beginAtZero: true } } } }, 680, 260);
     const ch2 = ECO.report.chartImage({ type: "bar", data: { labels: B.map(r => r.d.name_ar), datasets: [{ label: "هذا الشهر", data: B.map(r => r.A.m), backgroundColor: "#127d8f" }, { label: "معدل نفس الشهر سابقاً", data: B.map(r => r.Ac.m), backgroundColor: "#9fb3b6" }] }, options: { scales: { y: { beginAtZero: true } } } }, 680, 230);
     ECO.report.run({
@@ -1490,9 +1490,9 @@ df &lt;- read.csv("${base}tikrit/air.csv")
         ${st.length ? st.map(studyCard).join("") : `<p class="empty">لا يوجد بحث منشور مرتبط بهذا القضاء في المنصة بعد. هذه فجوة بحثية: <a href="#gaps">اقترح عنواناً</a>.</p>`}
         ${gov.length ? `<h4 class="db-h4">بحوث على مستوى المحافظة</h4>${gov.map(studyCard).join("")}` : ""}</section>
       <section class="panel"><div class="panel-h"><h3>مصادر التلوث المرسومة حول ${esc(d.name_ar)}</h3><span class="sub">OpenStreetMap · ضمن 30 كم</span></div>
-        ${src.length ? `<div class="db-kinds">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<span class="chip" style="--kc:${(KIND[k] || [0, ECO.COL.slate])[1]}"><i></i>${esc((KIND[k] || [k])[0])} ${N(c, 0)}</span>`).join("")}</div>
+        ${src.length ? `<div class="db-kinds">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<span class="chip" style="--kc:${(KIND[k] || [0, "#c4d3cf"])[1]}"><i></i>${esc((KIND[k] || [k])[0])} ${N(c, 0)}</span>`).join("")}</div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>النوع</th><th>الاسم</th><th class="num">عن النهر</th><th class="num">عن المركز</th><th></th></tr></thead><tbody>${src.map(s =>
-          `<tr><td><i class="db-kdot" style="background:${(KIND[s.kind] || [0, ECO.COL.slate])[1]}"></i>${esc((KIND[s.kind] || [s.kind])[0])}</td><td>${esc(s.name || "بلا اسم في الخريطة")}</td>
+          `<tr><td><i class="db-kdot" style="background:${(KIND[s.kind] || [0, "#c4d3cf"])[1]}"></i>${esc((KIND[s.kind] || [s.kind])[0])}</td><td>${esc(s.name || "بلا اسم في الخريطة")}</td>
           <td class="num">${U.isNum(s.dist_river_km) ? U.fmt(s.dist_river_km, 1) + " كم" : "—"}</td><td class="num">${U.isNum(s.lat) ? U.fmt(km(d.lat, d.lon, s.lat, s.lon), 1) + " كم" : "—"}</td>
           <td><a href="https://www.openstreetmap.org/${esc(s.id)}" target="_blank" rel="noopener" aria-label="افتح في OpenStreetMap">${ico("i-ext")}</a></td></tr>`).join("")}</tbody></table></div>
         <p class="db-cap">القائمة بقدر ما رسمه متطوعو OpenStreetMap؛ قد تنقصها منشآت غير مرسومة. ساهم بإضافتها في الخريطة لتظهر هنا بعد أسبوع.</p>`

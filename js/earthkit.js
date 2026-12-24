@@ -1,5 +1,5 @@
 /* =====================================================================
-   EcoBio AI — عدّة الأرض: كرة أرضية واقعية مشتركة بين الرئيسية و«الأرض الآن»
+   EcoBio AI — عدّة الأرض: كرة أرضية واقعية مشتركة بين واجهة الرئيسية (dive.js) و«الأرض الآن»
    - سطح الأرض: NASA Blue Marble محلياً، وفوقه صورة الأمس الحقيقية من GIBS.
    - الليل والنهار: اتجاه الشمس محسوب للحظة نفسها، وأضواء المدن ليلاً.
    - الأقمار: عناصر مداراتها اليومية (data/live/tle.json) بنموذج SGP4.
@@ -89,30 +89,30 @@
       vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
       float w = texture2D(water, vUv).r;
       vec3 d = pow(texture2D(day, vUv).rgb, vec3(1.12));
-      d = mix(d, vec3(0.03, 0.10, 0.34) + d * vec3(0.25, 0.35, 0.55), w * 0.62);
+      d = mix(d, vec3(0.012, 0.11, 0.15) + d * vec3(0.22, 0.42, 0.50), w * 0.66);
       vec3 L = texture2D(live, vUv).rgb; float lm = max(L.r, max(L.g, L.b));
       d = mix(d, L * 1.04, liveK * smoothstep(0.03, 0.12, lm));
       float ndl = dot(N, sun), lit = smoothstep(-0.10, 0.30, ndl);
       vec3 nt = texture2D(night, vUv).rgb; float nl = dot(nt, vec3(0.3, 0.5, 0.2));
-      vec3 col = d * mix(amb, 1.06, lit) * mix(vec3(0.55, 0.68, 1.25), vec3(1.0), lit);
+      vec3 col = d * mix(amb, 1.06, lit) * mix(vec3(0.50, 0.88, 1.02), vec3(1.0), lit);
       col += vec3(1.0, 0.76, 0.42) * pow(nl, 1.25) * 2.1 * (1.0 - lit);
       col += vec3(1.0, 0.92, 0.8) * w * pow(max(dot(reflect(-sun, N), V), 0.0), 42.0) * 0.4 * (1.0 - liveK * 0.7);
       col *= mix(1.0, dim, overK);
       vec4 o = texture2D(over, vUv); col = mix(col, o.rgb, o.a * overK);
       float f = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-      col += vec3(0.24, 0.44, 1.0) * f * (0.22 + 0.75 * lit);
+      col += vec3(0.22, 0.72, 0.82) * f * (0.22 + 0.75 * lit);
       gl_FragColor = vec4(col, 1.0);
     }`;
   const AVS = `varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
   const AFS = `precision highp float; uniform vec3 sun; varying vec3 vN; varying vec3 vW;
     void main(){ vec3 V = normalize(cameraPosition - vW); float r = max(dot(-normalize(vN), V), 0.0);
       float a = pow(r * 1.55, 3.4); float lit = smoothstep(-0.45, 0.55, dot(normalize(vN), sun));
-      gl_FragColor = vec4(mix(vec3(0.10,0.20,0.62), vec3(0.42,0.64,1.0), lit), clamp(a, 0.0, 1.0) * (0.25 + 0.75 * lit)); }`;
+      gl_FragColor = vec4(mix(vec3(0.05,0.30,0.38), vec3(0.36,0.82,0.90), lit), clamp(a, 0.0, 1.0) * (0.25 + 0.75 * lit)); }`;
 
   const px = (r, g, b, a) => { const t = new T.DataTexture(new Uint8Array([r, g, b, a]), 1, 1, T.RGBAFormat); t.needsUpdate = true; return t; };
   K.make = (R = 1) => {
     const g = new T.Group(), sm = small(), blank = px(0, 0, 0, 0), seg = sm ? 72 : 112;
-    const u = { day: { value: px(20, 40, 96, 255) }, night: { value: blank }, water: { value: blank }, live: { value: blank }, over: { value: blank },
+    const u = { day: { value: px(12, 48, 58, 255) }, night: { value: blank }, water: { value: blank }, live: { value: blank }, over: { value: blank },
       liveK: { value: 0 }, overK: { value: 0 }, dim: { value: 0.5 }, amb: { value: 0.16 }, sun: { value: new T.Vector3(0, 0, 1) } };
     const geom = new T.SphereGeometry(R, seg, seg / 2); geom.rotateY(-Math.PI / 2);
     const mat = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS });
@@ -155,7 +155,7 @@
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("s", new T.Float32BufferAttribute(s, 1));
     return new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { pr: { value: Math.min(window.devicePixelRatio || 1, 2) } },
       vertexShader: "attribute float s; uniform float pr; varying float a; void main(){ a = s; gl_PointSize = max(1.0, s * pr); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-      fragmentShader: "varying float a; void main(){ gl_FragColor = vec4(0.82,0.88,1.0, clamp(a * 0.34, 0.1, 0.85)); }" }));
+      fragmentShader: "varying float a; void main(){ gl_FragColor = vec4(0.78,0.93,0.91, clamp(a * 0.34, 0.1, 0.85)); }" }));
   };
   /* مدار القمر على مدى دورة كاملة (بالإحداثيات الثابتة مع الأرض) */
   K.orbit = (sat, R, t0 = Date.now(), min = 99) => {

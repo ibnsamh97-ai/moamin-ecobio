@@ -348,8 +348,8 @@
     U.chart(U.$("#sp-chart"), {
       type: "line",
       data: { labels, datasets: [
-        { label: "العكورة NDTI", data: water.map(p => p.ndti), borderColor: ECO.COL.silt, backgroundColor: water.map(p => colorFor("ndti", p.ndti)), pointRadius: water.length > 60 ? 2 : 3.5, borderWidth: 1.6, tension: 0.25 },
-        { label: "الكلوروفيل NDCI", data: water.map(p => p.ndci), borderColor: ECO.COL.chloro, backgroundColor: water.map(p => colorFor("ndci", p.ndci)), pointRadius: water.length > 60 ? 2 : 3.5, borderWidth: 1.6, tension: 0.25 }
+        { label: "العكورة NDTI", data: water.map(p => p.ndti), borderColor: "#e6ae4f", backgroundColor: water.map(p => colorFor("ndti", p.ndti)), pointRadius: water.length > 60 ? 2 : 3.5, borderWidth: 1.6, tension: 0.25 },
+        { label: "الكلوروفيل NDCI", data: water.map(p => p.ndci), borderColor: "#93dd8a", backgroundColor: water.map(p => colorFor("ndci", p.ndci)), pointRadius: water.length > 60 ? 2 : 3.5, borderWidth: 1.6, tension: 0.25 }
       ] },
       options: {
         interaction: { mode: "index", intersect: false },

@@ -147,9 +147,9 @@
     const ds = [];
     if (k === "tmean") {
       ds.push({ type: "bar", label: lab, data: Y.map(r => r.tmean), backgroundColor: Y.map(r => r.col), borderWidth: 0, barPercentage: 1, categoryPercentage: 1 });
-      ds.push({ type: "line", label: "اتجاه Sen", data: Y.map(r => B.sen.intercept + B.sen.slope * r.y), borderColor: ECO.COL.text, borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0 });
+      ds.push({ type: "line", label: "اتجاه Sen", data: Y.map(r => B.sen.intercept + B.sen.slope * r.y), borderColor: "#e4f1ed", borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0 });
     } else {
-      ds.push({ type: k === "hot" ? "line" : "bar", label: lab, data: Y.map(r => r[k]), backgroundColor: k === "hot" ? "transparent" : Y.map(r => r.col), borderColor: ECO.COL.rust, borderWidth: k === "hot" ? 1.6 : 0, pointRadius: 0, barPercentage: 1, categoryPercentage: 1 });
+      ds.push({ type: k === "hot" ? "line" : "bar", label: lab, data: Y.map(r => r[k]), backgroundColor: k === "hot" ? "transparent" : Y.map(r => r.col), borderColor: "#ee7a4f", borderWidth: k === "hot" ? 1.6 : 0, pointRadius: 0, barPercentage: 1, categoryPercentage: 1 });
     }
     S.chart = new Chart(cv, {
       data: { labels: Y.map(r => r.y), datasets: ds },
@@ -166,11 +166,11 @@
     const Y = S.data.years, B = S.base, W = 1600, H = 900, c = document.createElement("canvas");
     c.width = W; c.height = H; const x = c.getContext("2d");
     Y.forEach((r, i) => { x.fillStyle = r.col; x.fillRect(Math.floor(i * W / Y.length), 0, Math.ceil(W / Y.length) + 1, H); });
-    const gr = x.createLinearGradient(0, H - 260, 0, H); gr.addColorStop(0, "rgba(7,13,32,0)"); gr.addColorStop(1, "rgba(7,13,32,0.88)");
+    const gr = x.createLinearGradient(0, H - 260, 0, H); gr.addColorStop(0, "rgba(5,17,22,0)"); gr.addColorStop(1, "rgba(5,17,22,0.86)");
     x.fillStyle = gr; x.fillRect(0, H - 260, W, 260);
     try { await document.fonts.ready; } catch (e) { /* */ }
     x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#fff";
-    x.font = '700 60px "Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif';
+    x.font = '700 64px "Readex Pro", "IBM Plex Sans Arabic", Tahoma, sans-serif';
     x.fillText(`حرارة تكريت ${B.first}–${B.last}`, W - 60, H - 120);
     x.font = '400 30px "IBM Plex Sans Arabic", Tahoma, sans-serif';
     x.fillText(`آخر 10 سنوات أحرّ من معدل 1961–1990 بـ ${U.fmt(B.dRecent, 1)} °C · ERA5 · EcoBio AI – جامعة تكريت`, W - 60, H - 62);

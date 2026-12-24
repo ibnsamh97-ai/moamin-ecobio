@@ -11,7 +11,7 @@
   if (!document.getElementById("view-flares")) return;
   const { ico, esc } = L;
   const S = { data: null, map: null, osm: null, ct: null, chart: null, marks: [] };
-  const KCOL = { refinery: ECO.COL.crimson, oil_facility: ECO.COL.rust, oil_well: ECO.COL.silt, oil_storage: ECO.COL.silt, power_plant: ECO.COL.violet, industrial: ECO.COL.muted, works: ECO.COL.muted, landfill: ECO.COL.chloro, quarry: ECO.COL.slate, wastewater: ECO.COL.river };
+  const KCOL = { refinery: "#ef5a64", oil_facility: "#ff8f6b", oil_well: "#e6ae4f", oil_storage: "#e6ae4f", power_plant: "#b493ff", industrial: "#8eaea7", works: "#8eaea7", landfill: "#93dd8a", quarry: "#c4d3cf", wastewater: "#4fc8dc" };
   const SECT = { "oil-and-gas-production": "إنتاج النفط والغاز", "oil-and-gas-refining": "تكرير النفط", "oil-and-gas-transport": "نقل النفط والغاز", electricity: "توليد الكهرباء", "electricity-generation": "توليد الكهرباء", cement: "الإسمنت", "solid-waste-disposal": "النفايات الصلبة", "domestic-wastewater-treatment-and-discharge": "مياه الصرف", "road-transportation": "النقل البري", "residential-onsite-fuel-usage": "وقود المنازل", "non-residential-onsite-fuel-usage": "وقود المباني غير السكنية", "enteric-fermentation-cattle-pasture": "الماشية", "cropland-fires": "حرق المحاصيل" };
   const CONF = { "very low": "منخفضة جداً", low: "منخفضة", medium: "متوسطة", high: "عالية", "very high": "عالية جداً" };
   const isArea = a => /District$/i.test(a.name || "") || /unknown/i.test(a.name || "") || !a.name;
@@ -57,7 +57,7 @@
     const map = S.map = window.L.map("fl-map", { minZoom: 6, maxZoom: 15 }).setView([35.0, 43.95], innerWidth < 640 ? 7 : 8);
     window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri World Imagery" }).addTo(map);
     if (U.labelLayers) U.labelLayers().addTo(map);
-    L.get("water-change.json").then(W => window.L.geoJSON(W.boundary.geometry, { interactive: false, style: { color: ECO.COLD.rust, weight: 2, fill: false, dashArray: "6 4" } }).addTo(map)).catch(() => { /* */ });
+    L.get("water-change.json").then(W => window.L.geoJSON(W.boundary.geometry, { interactive: false, style: { color: "#ff8f6b", weight: 2, fill: false, dashArray: "6 4" } }).addTo(map)).catch(() => { /* */ });
     S.marks = D.sites.map(s => {
       const r = 5 + 14 * Math.sqrt(s.days / 365);
       const m = window.L.circleMarker([s.lat, s.lon], { radius: r, color: s.in_prov ? "#ffd27a" : "#c9a36a", weight: 1.5, fillColor: s.in_prov ? "#ff5a2e" : "#a8653a", fillOpacity: s.in_prov ? 0.75 : 0.5, className: s.in_prov && !U.reduced ? "fl-glow" : "" })
@@ -67,7 +67,7 @@
     const osmK = ["refinery", "oil_facility", "power_plant", "oil_storage", "landfill", "wastewater"];
     S.osm = window.L.layerGroup(D.sources.filter(s => osmK.includes(s.kind)).map(s => window.L.circleMarker([s.lat, s.lon], { radius: 4, color: "#fff", weight: 1, fillColor: KCOL[s.kind] || "#ccc", fillOpacity: 0.9 })
       .bindTooltip(`${esc(K[s.kind] || s.kind)}${s.name ? ": " + esc(s.name) : ""}`)));
-    if (ct.length) S.ct = window.L.layerGroup(ct.map(a => window.L.circleMarker([a.lat, a.lon], { radius: 4 + 10 * Math.sqrt(a.co2e_t / ct[0].co2e_t), color: ECO.COLD.violet, weight: 1.5, fillColor: ECO.COLD.violet, fillOpacity: 0.25 })
+    if (ct.length) S.ct = window.L.layerGroup(ct.map(a => window.L.circleMarker([a.lat, a.lon], { radius: 4 + 10 * Math.sqrt(a.co2e_t / ct[0].co2e_t), color: "#b493ff", weight: 1.5, fillColor: "#b493ff", fillOpacity: 0.25 })
       .bindPopup(`<div class="wd-pop"><b>${esc(a.name)}</b><span>${esc(SECT[a.sector] || a.sector || "")}</span><span>≈ <bdi dir="ltr">${U.fmt(a.co2e_t, 0)}</bdi> طن CO₂ مكافئ/سنة</span><small>تقدير Climate TRACE · ثقة ${esc(CONF[a.conf] || a.conf || "غير معروفة")}</small></div>`)));
     box.addEventListener("change", e => {
       if (e.target.id === "fl-osm") e.target.checked ? S.osm.addTo(map) : map.removeLayer(S.osm);
@@ -81,8 +81,8 @@
     const M = S.data.months || [], cv = U.$("#fl-cv"); if (!window.Chart || !cv || !M.length) return;
     const fm = m => new Intl.DateTimeFormat("ar-IQ-u-nu-latn", { month: "short", year: "2-digit", timeZone: "UTC" }).format(new Date(m + "-01T00:00:00Z"));
     S.chart = new Chart(cv, { type: "bar", data: { labels: M.map(r => fm(r.m)), datasets: [
-      { label: "قرب منشأة نفطية أو صناعية", data: M.map(r => r.nf), backgroundColor: ECO.tint("crimson", 0.85), stack: "a" },
-      { label: "حرائق أخرى", data: M.map(r => r.n - r.nf), backgroundColor: ECO.tint("silt", 0.7), stack: "a" }] },
+      { label: "قرب منشأة نفطية أو صناعية", data: M.map(r => r.nf), backgroundColor: "rgba(239,90,100,.85)", stack: "a" },
+      { label: "حرائق أخرى", data: M.map(r => r.n - r.nf), backgroundColor: "rgba(230,174,79,.7)", stack: "a" }] },
       options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: "رصدات (بكسل × يوم)" } } } } });
   }
 

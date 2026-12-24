@@ -27,7 +27,7 @@
     { id: "night", icon: "i-moon", name: "الأرض ليلاً", sat: "VIIRS على NOAA-20", layer: "VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance", lag: 1, note: "ضوء الليل كما قاسه القمر: المدن وشعلات الغاز، والقمر البدر ينير الغيوم." }
   ];
   const GO = [["world", "العالم", 22, 40, 3.9], ["me", "الشرق الأوسط", 29, 45, 2.05], ["iq", "العراق", 33.2, 43.9, 1.32], ["sd", "صلاح الدين", 34.55, 43.7, 1.095]];
-  const CAT = { wildfires: ["حرائق", "#ff8a4c"], severeStorms: ["عواصف", "#86a9ff"], volcanoes: ["براكين", "#ff5d6c"], seaLakeIce: ["جليد بحري", "#d6f0ff"], dustHaze: ["غبار", "#ecbb55"], floods: ["فيضانات", "#5fd0e6"], drought: ["جفاف", "#d9a066"], landslides: ["انزلاقات", "#c8a37a"], earthquakes: ["زلازل", "#dc9ccf"], snow: ["ثلوج", "#ffffff"], tempExtremes: ["حرارة متطرفة", "#ff7a59"], waterColor: ["لون ماء غير معتاد", "#5bd3a1"], manmade: ["من صنع الإنسان", "#b9c5e2"] };
+  const CAT = { wildfires: ["حرائق", "#ff8a4c"], severeStorms: ["عواصف", "#7fb8ff"], volcanoes: ["براكين", "#ff5d6c"], seaLakeIce: ["جليد بحري", "#d6f0ff"], dustHaze: ["غبار", "#e6ae4f"], floods: ["فيضانات", "#5fd0e6"], drought: ["جفاف", "#d9a066"], landslides: ["انزلاقات", "#c8a37a"], earthquakes: ["زلازل", "#dc9ccf"], snow: ["ثلوج", "#ffffff"], tempExtremes: ["حرارة متطرفة", "#ff7a59"], waterColor: ["لون ماء غير معتاد", "#5bd3a1"], manmade: ["من صنع الإنسان", "#b9c5e2"] };
   const HP = [["تكريت", 34.61, 43.70], ["بيجي", 34.96, 43.47], ["سامراء", 34.22, 43.84], ["بحيرة الثرثار", 34.0, 43.28], ["بلد والدجيل", 33.95, 44.15], ["سد العظيم", 34.57, 44.52]];
   const S = { layer: LAYERS[0], n: 1, lat: 34.6071, lon: 43.6782, name: "تكريت", play: 0, sats: true, events: false, hp: 0 };
 
@@ -57,10 +57,10 @@
   function init3d() {
     const canvas = $("#en-canvas");
     try { G = { R: new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }) }; } catch (e) { dead = true; $("#en-stage").classList.add("no-gl"); $("#en-msg").textContent = "متصفحك لا يدعم العرض ثلاثي الأبعاد. القراءات والصور أسفل الصفحة تعمل."; return; }
-    G.scene = new T.Scene(); G.scene.background = new T.Color("#050b1c"); G.cam = new T.PerspectiveCamera(34, 1, 0.01, 60);
+    G.scene = new T.Scene(); G.scene.background = new T.Color("#050a0c"); G.cam = new T.PerspectiveCamera(34, 1, 0.01, 60);
     G.E = K.make(1); G.E.u.amb.value = 0.5; G.scene.add(G.E.group, K.stars(K.small() ? 400 : 900, 30));
-    G.scene.add(G.riv = K.line(new T.CatmullRomCurve3(ECO.TIGRIS.map(p => K.ll2v(p[0], p[1], 1.0014))).getPoints(220), "#a9c8ff", 0.9));
-    G.pin = new T.Mesh(new T.RingGeometry(0.72, 1, 32), new T.MeshBasicMaterial({ color: "#ecbb55", side: T.DoubleSide, transparent: true, depthTest: false })); G.scene.add(G.pin); setPin();
+    G.scene.add(G.riv = K.line(new T.CatmullRomCurve3(ECO.TIGRIS.map(p => K.ll2v(p[0], p[1], 1.0014))).getPoints(220), "#7fe3f2", 0.9));
+    G.pin = new T.Mesh(new T.RingGeometry(0.72, 1, 32), new T.MeshBasicMaterial({ color: "#e6ae4f", side: T.DoubleSide, transparent: true, depthTest: false })); G.scene.add(G.pin); setPin();
     G.sg = new T.Group(); G.eg = new T.Group(); G.eg.visible = false; G.scene.add(G.sg, G.eg);
     const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; G.R.setPixelRatio(Math.min(devicePixelRatio || 1, K.small() ? 1.6 : 1.8)); G.R.setSize(w, h, false); G.w = w; G.h = h; G.cam.aspect = w / h; const sm = w < 900; G.cam.setViewOffset(w, h, sm ? 0 : w * 0.075, sm ? 0 : h * 0.03, w, h); G.cam.updateProjectionMatrix(); };
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe(canvas); else addEventListener("resize", size);
@@ -69,7 +69,7 @@
   const setPin = () => { if (!G || dead) return; const v = K.ll2v(S.lat, S.lon, 1.0022); G.pin.position.copy(v); G.pin.lookAt(v.clone().multiplyScalar(2)); };
   async function satellites() {
     try {
-      const list = await K.sats(), now = Date.now(); G.sats = list.map(s => { const m = new T.Mesh(new T.SphereGeometry(0.008, 12, 8), new T.MeshBasicMaterial({ color: "#ffd67a" })), o = K.orbit(s, 1, now), l = o.length > 9 ? K.line(o, "#8fb0ff", 0.22) : null; G.sg.add(m); if (l) G.sg.add(l); const e = document.createElement("span"); e.className = "ds-tag is-sat"; e.textContent = s.name; $("#en-labels").appendChild(e); return { s, m, e }; });
+      const list = await K.sats(), now = Date.now(); G.sats = list.map(s => { const m = new T.Mesh(new T.SphereGeometry(0.008, 12, 8), new T.MeshBasicMaterial({ color: "#ffd67a" })), o = K.orbit(s, 1, now), l = o.length > 9 ? K.line(o, "#4fc8dc", 0.22) : null; G.sg.add(m); if (l) G.sg.add(l); const e = document.createElement("span"); e.className = "ds-tag is-sat"; e.textContent = s.name; $("#en-labels").appendChild(e); return { s, m, e }; });
     } catch (e) { G.sats = []; }
   }
   function controls(c) {

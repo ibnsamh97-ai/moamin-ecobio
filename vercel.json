@@ -13,7 +13,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "script-src 'self' 'sha256-J5CegjODJjfOPUvtSoCFDqNOufX7FH1OKFyQWIUccHI=' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/cesium@1.145.0/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "script-src 'self' 'sha256-FleF6YH0AqS078NvRP4I9gxhNcA8OsTYtcwYvd7zrVs=' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/cesium@1.145.0/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },

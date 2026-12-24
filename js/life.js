@@ -55,7 +55,7 @@
     $("#lf-mt").innerHTML = j.count ? `<b class="num">${U.fmt(j.count, 0)}</b> سجلاً هنا، وأكثرها في ${["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"][pk]}.${key ? ` <a href="https://www.gbif.org/species/${key}" target="_blank" rel="noopener">صفحته في GBIF${ico("i-ext")}</a>` : ""}` : "لا سجلات.";
   }
   function map(key) {
-    if (!window.L) return; if (!S.map) { S.map = window.L.map($("#lf-map"), { scrollWheelZoom: false, attributionControl: true }).fitBounds([[BOX[1], BOX[0]], [BOX[3], BOX[2]]]); window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri" }).addTo(S.map); window.L.rectangle([[BOX[1], BOX[0]], [BOX[3], BOX[2]]], { color: "#ecbb55", weight: 1.5, fill: false, dashArray: "3 5" }).addTo(S.map); }
+    if (!window.L) return; if (!S.map) { S.map = window.L.map($("#lf-map"), { scrollWheelZoom: false, attributionControl: true }).fitBounds([[BOX[1], BOX[0]], [BOX[3], BOX[2]]]); window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri" }).addTo(S.map); window.L.rectangle([[BOX[1], BOX[0]], [BOX[3], BOX[2]]], { color: "#e6ae4f", weight: 1.5, fill: false, dashArray: "3 5" }).addTo(S.map); }
     if (S.lay) S.lay.remove(); const t = key || (S.cls ? S.cls.split(",")[0] : ""); S.lay = window.L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?srs=EPSG:3857&bin=hex&hexPerTile=70&style=classic.poly${t ? `&taxonKey=${t}` : ""}`, { tileSize: 512, zoomOffset: -1, minZoom: 1, opacity: .85, attribution: "GBIF.org" }).addTo(S.map);
   }
   ECO.views.life = {

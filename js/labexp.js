@@ -85,7 +85,7 @@
   }
 
   LAB.reg({
-    id: "jar", title: "اختبار الجرة", cat: "معالجة · التخثير والتلبيد", icon: "beaker", hue: ECO.COL.river,
+    id: "jar", title: "اختبار الجرة", cat: "معالجة · التخثير والتلبيد", icon: "beaker", hue: "#4fc8dc",
     blurb: "أقل جرعة شب تُصفّي ماءً عكراً، وأثر برودة الماء فيها",
     aim: `إيجاد أقل جرعة من الشب تخفض عكارة ماء خام عكارته ${n(J.raw, "NTU")} إلى حد المواصفة العراقية ${n(J.limit, "NTU")}، ثم مقارنة الجرعة في ماء الشتاء البارد (${n(J.runs.winter.T, "°م")}) وماء الصيف (${n(J.runs.summer.T, "°م")}).`,
     src: J.src,
@@ -313,7 +313,7 @@
   const PB = 0xb493ff;
 
   LAB.reg({
-    id: "ads", title: "الامتزاز", cat: "معالجة · إزالة العناصر الثقيلة", icon: "atom", hue: ECO.COL.violet,
+    id: "ads", title: "الامتزاز", cat: "معالجة · إزالة العناصر الثقيلة", icon: "atom", hue: "#b493ff",
     blurb: "إزالة الرصاص من الماء بكاربون منشّط من ليف النخيل",
     aim: `قياس قدرة كاربون منشّط محضّر من ليف نخيل عراقي على إزالة الرصاص Pb²⁺ من محاليل تراكيزها ${A.Co.join(" و")} ملغم/لتر، وحساب نسبة الإزالة وكمية الامتزاز qe، وتطبيق نموذجي Langmuir وFreundlich.`,
     src: A.src,
@@ -339,7 +339,7 @@
     chartTitle: "نسبة إزالة الرصاص حسب التركيز الابتدائي", chartSub: `${A.m} غم كاربون في ${A.V * 1000} مل`,
     chart(L) {
       L.S.rem = A.Co.map(() => null);
-      return { type: "bar", data: { labels: A.Co.map(c => c + " ملغم/لتر"), datasets: [{ label: "نسبة الإزالة %", data: L.S.rem, backgroundColor: ECO.tint("violet", 0.55), borderColor: C.violet, borderWidth: 1.5, borderRadius: 6 }] }, options: axes("التركيز الابتدائي Cₒ", "الإزالة %", { y: { max: 100 } }) };
+      return { type: "bar", data: { labels: A.Co.map(c => c + " ملغم/لتر"), datasets: [{ label: "نسبة الإزالة %", data: L.S.rem, backgroundColor: "rgba(180,147,255,.55)", borderColor: C.violet, borderWidth: 1.5, borderRadius: 6 }] }, options: axes("التركيز الابتدائي Cₒ", "الإزالة %", { y: { max: 100 } }) };
     },
     setup(L) {
       const S = L.S, xs = [1.35, 0.45, -0.45, -1.35];
@@ -686,7 +686,7 @@
   }
 
   LAB.reg({
-    id: "bod", title: "المتطلب الحيوي للأوكسجين BOD₅", cat: "تلوث · ماء دجلة في تكريت", icon: "drops", hue: ECO.COL.chloro,
+    id: "bod", title: "المتطلب الحيوي للأوكسجين BOD₅", cat: "تلوث · ماء دجلة في تكريت", icon: "drops", hue: "#93dd8a",
     blurb: "كم أوكسجيناً تستهلك بكتيريا الماء في 5 أيام؟ بطريقة ونكلر",
     aim: "قياس المتطلب الحيوي للأوكسجين BOD₅ لعيّنتين من نهر دجلة داخل مدينة تكريت (شتاء المحطة 1 وصيف المحطة 5) بقياس الأوكسجين المذاب بطريقة ونكلر قبل الحضن وبعد 5 أيام.",
     src: TG.src,
@@ -713,9 +713,9 @@
     chart(L) {
       L.S.cd = { d0: [null, null], d5: [null, null], bod: [null, null] };
       return { type: "bar", data: { labels: B.samples.map(s => s.label), datasets: [
-        { label: "DO₀ قبل الحضن", data: L.S.cd.d0, backgroundColor: ECO.tint("river", 0.55), borderColor: C.river, borderWidth: 1.5, borderRadius: 5 },
-        { label: "DO₅ بعد 5 أيام", data: L.S.cd.d5, backgroundColor: ECO.tint("silt", 0.5), borderColor: C.silt, borderWidth: 1.5, borderRadius: 5 },
-        { label: "BOD₅", data: L.S.cd.bod, backgroundColor: ECO.tint("chloro", 0.55), borderColor: C.chloro, borderWidth: 1.5, borderRadius: 5 }
+        { label: "DO₀ قبل الحضن", data: L.S.cd.d0, backgroundColor: "rgba(79,200,220,.55)", borderColor: C.river, borderWidth: 1.5, borderRadius: 5 },
+        { label: "DO₅ بعد 5 أيام", data: L.S.cd.d5, backgroundColor: "rgba(230,174,79,.5)", borderColor: C.silt, borderWidth: 1.5, borderRadius: 5 },
+        { label: "BOD₅", data: L.S.cd.bod, backgroundColor: "rgba(147,221,138,.55)", borderColor: C.chloro, borderWidth: 1.5, borderRadius: 5 }
       ] }, options: axes("", "ملغم/لتر") };
     },
     setup(L) {
@@ -932,7 +932,7 @@
   const thClass = v => TH.classes.find(c => v <= c[0])[1];
 
   LAB.reg({
-    id: "th", title: "العسرة الكلية", cat: "تلوث · ماء دجلة في تكريت", icon: "flask", hue: ECO.COL.silt,
+    id: "th", title: "العسرة الكلية", cat: "تلوث · ماء دجلة في تكريت", icon: "flask", hue: "#e6ae4f",
     blurb: "تسحيح الكالسيوم والمغنيسيوم بـ EDTA ودليل EBT",
     aim: "تقدير العسرة الكلية (أيونات الكالسيوم والمغنيسيوم معبّراً عنها بكاربونات الكالسيوم) في عيّنتين من نهر دجلة داخل تكريت (شتاء المحطة 2 وصيف المحطة 5)، ومقارنتهما بالمواصفة العراقية لمياه الشرب.",
     src: TG.src,
@@ -957,7 +957,7 @@
     chart(L) {
       L.S.cd = [null, null];
       return { type: "bar", data: { labels: TH.samples.map(s => s.label), datasets: [
-        { label: "العسرة الكلية", data: L.S.cd, backgroundColor: [ECO.tint("river", 0.55), ECO.tint("silt", 0.55)], borderColor: [C.river, C.silt], borderWidth: 1.5, borderRadius: 6 },
+        { label: "العسرة الكلية", data: L.S.cd, backgroundColor: ["rgba(79,200,220,.55)", "rgba(230,174,79,.55)"], borderColor: [C.river, C.silt], borderWidth: 1.5, borderRadius: 6 },
         { label: `حد المواصفة ${TH.limit}`, type: "line", data: [TH.limit, TH.limit], borderColor: C.crimson, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.4 },
         { label: "حد «عسر جداً» 300", type: "line", data: [300, 300], borderColor: C.violet, borderDash: [2, 4], pointRadius: 0, borderWidth: 1.2 }
       ] }, options: axes("", "ملغم/لتر CaCO₃", { y: { max: 550 } }) };
@@ -1115,7 +1115,7 @@
   }
 
   LAB.reg({
-    id: "hm", title: "العناصر الثقيلة في القصب", cat: "تلوث · قناة مصفى بيجي", icon: "leaf", hue: ECO.COL.crimson,
+    id: "hm", title: "العناصر الثقيلة في القصب", cat: "تلوث · قناة مصفى بيجي", icon: "leaf", hue: "#ef5a64",
     blurb: "هضم النبات وقياس Pb وCu وCd وNi بالامتصاص الذري",
     aim: "تقدير الرصاص والنحاس والكادميوم والنيكل في جذور وسيقان وأوراق نبات القصب Phragmites australis النامي على قناة مياه مصافي بيجي، ومقارنة المحطة 1 (قرب المصفى) بالمحطة 5 (قرب النهر)، وحساب معامل الانتقال TF ومعامل التركيز الحيوي BCF.",
     src: H.src,
@@ -1140,8 +1140,8 @@
     chart(L) {
       L.S.cd = { st1: [null, null, null], st5: [null, null, null] };
       return { type: "bar", data: { labels: H.parts.map(p => p.name), datasets: [
-        { label: "المحطة 1 · قرب المصفى", data: L.S.cd.st1, backgroundColor: ECO.tint("crimson", 0.55), borderColor: C.crimson, borderWidth: 1.5, borderRadius: 5 },
-        { label: "المحطة 5 · قرب النهر", data: L.S.cd.st5, backgroundColor: ECO.tint("river", 0.5), borderColor: C.river, borderWidth: 1.5, borderRadius: 5 }
+        { label: "المحطة 1 · قرب المصفى", data: L.S.cd.st1, backgroundColor: "rgba(239,90,100,.55)", borderColor: C.crimson, borderWidth: 1.5, borderRadius: 5 },
+        { label: "المحطة 5 · قرب النهر", data: L.S.cd.st5, backgroundColor: "rgba(79,200,220,.5)", borderColor: C.river, borderWidth: 1.5, borderRadius: 5 }
       ] }, options: axes("", "ppm") };
     },
     setup(L) {

@@ -22,10 +22,10 @@
       if (S.overlays[o.id]) ovLayers[o.id].addTo(map);
     });
     L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 12, zIndex: 9, attribution: "© OpenStreetMap © CARTO" }).addTo(map);
-    L.polyline(ECO.TIGRIS, { color: ECO.COLD.river, weight: 3, opacity: 0.85 }).addTo(map);
+    L.polyline(ECO.TIGRIS, { color: "#4fc8dc", weight: 3, opacity: 0.85 }).addTo(map);
     ECO.STATIONS.forEach(s => {
-      const m = L.circleMarker([s.lat, s.lon], { radius: 9, color: ECO.COLD.text, weight: 2, fillColor: ECO.TONES.info, fillOpacity: 0.95 }).addTo(map);
-      m.bindTooltip(`<b>${s.name}</b><br><span style="color:var(--muted)">${s.note}</span>`, { className: "eco-tip", direction: "top", offset: [0, -8] });
+      const m = L.circleMarker([s.lat, s.lon], { radius: 9, color: "#e4f1ed", weight: 2, fillColor: ECO.TONES.info, fillOpacity: 0.95 }).addTo(map);
+      m.bindTooltip(`<b>${s.name}</b><br><span style="color:#8eaea7">${s.note}</span>`, { className: "eco-tip", direction: "top", offset: [0, -8] });
       m.on("click", () => select(s.id));
       markers[s.id] = m;
     });
@@ -153,7 +153,7 @@
     const past = arr.map((v, i) => (i <= d.nowIdx ? v : null));
     const fut = arr.map((v, i) => (i >= d.nowIdx ? v : null));
     const ds = [
-      { label: "سابق (تقدير CAMS)", data: past, borderColor: ECO.COL.river, backgroundColor: ECO.tint("river", 0.12), fill: true, borderWidth: 2 },
+      { label: "سابق (تقدير CAMS)", data: past, borderColor: ECO.COL.river, backgroundColor: "rgba(79,200,220,0.12)", fill: true, borderWidth: 2 },
       { label: "توقعات CAMS", data: fut, borderColor: ECO.COL.silt, borderDash: [5, 4], borderWidth: 2, fill: false }
     ];
     if (a.who) ds.push({ label: `حد WHO (${a.who})`, data: arr.map(() => a.who), borderColor: ECO.COL.crimson, borderDash: [3, 3], borderWidth: 1, fill: false, pointRadius: 0 });
@@ -241,7 +241,7 @@
       const near = PLACES().filter(([n2]) => n2 !== st.name).map(([n2, a, b]) => ({ n: n2, d: Math.min(...path.map(p => km(p[0], p[1], a, b))), h: path.reduce((best, p) => (km(p[0], p[1], a, b) < km(best[0], best[1], a, b) ? p : best), path[0])[2] })).filter(x => x.d < 30).sort((a, b) => a.h - b.h);
       if (map) {
         if (trajLayer) map.removeLayer(trajLayer);
-        trajLayer = L.layerGroup([L.polyline(path.map(p => [p[0], p[1]]), { color: ECO.COLD.silt, weight: 3, opacity: 0.95, dashArray: lvl === "850hPa" ? "6 6" : null })].concat(path.filter(p => p[2] && p[2] % 6 === 0).map(p => L.circleMarker([p[0], p[1]], { radius: 4, color: ECO.COLD.silt, fillColor: ECO.COLD.ink0, fillOpacity: 1, weight: 2 }).bindTooltip(`قبل ${p[2]} ساعة`, { className: "eco-tip" })))).addTo(map);
+        trajLayer = L.layerGroup([L.polyline(path.map(p => [p[0], p[1]]), { color: "#e6ae4f", weight: 3, opacity: 0.95, dashArray: lvl === "850hPa" ? "6 6" : null })].concat(path.filter(p => p[2] && p[2] % 6 === 0).map(p => L.circleMarker([p[0], p[1]], { radius: 4, color: "#e6ae4f", fillColor: "#051116", fillOpacity: 1, weight: 2 }).bindTooltip(`قبل ${p[2]} ساعة`, { className: "eco-tip" })))).addTo(map);
         map.fitBounds(L.latLngBounds(path.map(p => [p[0], p[1]])).pad(0.3), { maxZoom: 8 });
       }
       const pm = S.cur && S.cur[st.id] ? S.cur[st.id].pm2_5 : null;

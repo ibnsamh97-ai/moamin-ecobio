@@ -193,7 +193,7 @@
     r.corr.forEach((row, i) => {
       h += `<div class="h">${r.vars[i]}</div>`;
       row.forEach(c => {
-        const a = U.isNum(c) ? Math.abs(c) : 0, col = c >= 0 ? `rgba(${ECO.RGB.river},${0.08 + a * 0.75})` : `rgba(${ECO.RGB.rust},${0.08 + a * 0.75})`;
+        const a = U.isNum(c) ? Math.abs(c) : 0, col = c >= 0 ? `rgba(79,200,220,${0.08 + a * 0.75})` : `rgba(238,122,79,${0.08 + a * 0.75})`;
         h += `<div class="c" style="background:${col};color:${a > 0.55 ? "#031a20" : "#cfe3de"}" title="r = ${U.fmt(c, 2)}">${U.isNum(c) ? c.toFixed(2) : "—"}</div>`;
       });
     });
@@ -202,7 +202,7 @@
     // وردة التلوث
     U.chart(U.$("#chart-rose"), {
       type: "radar",
-      data: { labels: r.sectors, datasets: [{ label: "متوسط PM10 (µg/m³)", data: r.rose, borderColor: ECO.COL.silt, backgroundColor: ECO.tint("silt", 0.22), pointRadius: 3, pointBackgroundColor: ECO.COL.silt }] },
+      data: { labels: r.sectors, datasets: [{ label: "متوسط PM10 (µg/m³)", data: r.rose, borderColor: ECO.COL.silt, backgroundColor: "rgba(230,174,79,0.22)", pointRadius: 3, pointBackgroundColor: ECO.COL.silt }] },
       options: { plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, angleLines: { color: ECO.COL.grid }, grid: { color: ECO.COL.grid }, pointLabels: { color: ECO.COL.muted, font: { size: 11 } }, ticks: { display: false } } } }
     });
     const mi = r.rose.reduce((b, v, i) => (U.isNum(v) && v > (r.rose[b] || -1) ? i : b), 0);
@@ -218,7 +218,7 @@
     const flag = an.z.map(z => Math.abs(z) >= 2.5);
     U.chart(U.$("#chart-anom"), {
       type: "bar",
-      data: { labels, datasets: [{ label: "المتوسط اليومي", data: an.ys, backgroundColor: flag.map((f, i) => (f ? (an.z[i] > 0 ? ECO.COL.crimson : ECO.COL.chloro) : ECO.tint("river", 0.45))), borderRadius: 3 }] },
+      data: { labels, datasets: [{ label: "المتوسط اليومي", data: an.ys, backgroundColor: flag.map((f, i) => (f ? (an.z[i] > 0 ? ECO.COL.crimson : ECO.COL.chloro) : "rgba(79,200,220,0.45)")), borderRadius: 3 }] },
       options: { plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: c => "z = " + U.fmt(an.z[c.dataIndex], 2) } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { beginAtZero: true } } }
     });
     const list = an.z.map((z, i) => ({ z, i })).filter(x => Math.abs(x.z) >= 2.5).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));

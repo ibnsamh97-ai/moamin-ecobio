@@ -79,7 +79,7 @@
     if (v && v !== "home") history.length > 1 ? history.back() : ECO.go("home");
     else P.App.exitApp();
   });
-  if (P.StatusBar) { P.StatusBar.setStyle({ style: "DARK" }).catch(() => {}); P.StatusBar.setBackgroundColor && P.StatusBar.setBackgroundColor({ color: "#0a1740" }).catch(() => {}); }
+  if (P.StatusBar) { P.StatusBar.setStyle({ style: "DARK" }).catch(() => {}); P.StatusBar.setBackgroundColor && P.StatusBar.setBackgroundColor({ color: "#051116" }).catch(() => {}); }
 
   /* ------------------------------------------------------------------
      التنبيه اليومي بتوقّع PM2.5 لقضاء يختاره المستخدم (معطّل حتى يفعّله)

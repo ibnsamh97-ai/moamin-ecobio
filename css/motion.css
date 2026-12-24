@@ -15,6 +15,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---- افتتاحية الرئيسية: تُخفى قبل أول رسم حتى لا تومض، ثم تتولاها GSAP ----
    صمّام أمان: لو تعذّر تحميل ملف الحركة تظهر بعد 2.5 ثانية من تلقاء نفسها */
+html.mo:not(.mo-run) .hero-copy > *,
 html.mo:not(.mo-run) .hero-data { opacity: 0; animation: mo-failsafe 0s 2.5s forwards; }
 @keyframes mo-failsafe { to { opacity: 1; } }
 
@@ -22,6 +23,8 @@ html.mo:not(.mo-run) .hero-data { opacity: 0; animation: mo-failsafe 0s 2.5s for
 .rb-bt-w { display: inline-block; will-change: transform, filter, opacity; }
 
 /* LightRays: طبقة أشعة فوق الكرة الأرضية وتحت التدرّج والنص، لا تلتقط المؤشر */
+.hero-rays { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.hero-rays .light-rays__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* StarBorder: النجمة فوق خلفية الزر وتحت نصّه، وهالتها تخرج عن حدوده؛ ألوان الزر كما هي */
 .btn.rb-star { overflow: visible; }
@@ -31,5 +34,5 @@ html.mo:not(.mo-run) .hero-data { opacity: 0; animation: mo-failsafe 0s 2.5s for
 /* عناصر تنتظر ظهورها مع التمرير: عند الطباعة تظهر كلها */
 @media print {
   .mo-pend { opacity: 1 !important; translate: none !important; }
-  .rb-star__light { display: none !important; }
+  .hero-rays, .rb-star__light { display: none !important; }
 }

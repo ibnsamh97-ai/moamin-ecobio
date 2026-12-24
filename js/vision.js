@@ -64,7 +64,7 @@
     const g = cv.getContext("2d"); g.drawImage(img, 0, 0, cv.width, cv.height);
     const s = S.sel, X = s.x * cv.width, Y = s.y * cv.height, W = s.w * cv.width, H = s.h * cv.height;
     g.fillStyle = "rgba(3,9,12,0.55)"; g.fillRect(0, 0, cv.width, Y); g.fillRect(0, Y + H, cv.width, cv.height - Y - H); g.fillRect(0, Y, X, H); g.fillRect(X + W, Y, cv.width - X - W, H);
-    g.strokeStyle = ECO.COL.river; g.lineWidth = 4; g.setLineDash([16, 10]); g.strokeRect(X, Y, W, H);
+    g.strokeStyle = "#4fc8dc"; g.lineWidth = 4; g.setLineDash([16, 10]); g.strokeRect(X, Y, W, H);
   }
   function bindSelect() {
     const cv = U.$("#vi-canvas"); let st = null;
@@ -120,7 +120,7 @@
 
   function render() {
     const r = S.res, [ttl, txt, tone] = FU_TEXT(r.fu), sc = r.score, stTone = sc < 25 ? "good" : sc < 45 ? "fair" : sc < 65 ? "warn" : sc < 80 ? "bad" : "severe";
-    const meters = [["طحالب محتملة (أخضر)", r.P.green, ECO.COL.chloro], ["رواسب/طين (بني)", r.P.brown, "#c9935a"], ["رغوة أو زبد", r.P.foam, ECO.COL.text], ["ألوان زيتية محتملة", r.P.oil, ECO.COL.violet], ["مناطق داكنة", r.P.dark, ECO.COL.faint], ["ماء أزرق صافٍ", r.P.blue, ECO.COL.river]];
+    const meters = [["طحالب محتملة (أخضر)", r.P.green, "#93dd8a"], ["رواسب/طين (بني)", r.P.brown, "#c9935a"], ["رغوة أو زبد", r.P.foam, "#e4f1ed"], ["ألوان زيتية محتملة", r.P.oil, "#b493ff"], ["مناطق داكنة", r.P.dark, "#5f7d77"], ["ماء أزرق صافٍ", r.P.blue, "#4fc8dc"]];
     const tests = [];
     if (r.fu >= 10 || r.P.green > 15) tests.push("الكلوروفيل-أ والنترات والفوسفات (إثراء غذائي)");
     if (r.fu >= 14 || r.P.brown > 15) tests.push("العكورة NTU والمواد الصلبة العالقة TSS");

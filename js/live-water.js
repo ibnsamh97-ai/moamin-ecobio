@@ -71,7 +71,7 @@
     const map = S.map = window.L.map("wl-map", { minZoom: 6, maxZoom: 15 }).setView([34.45, 43.75], innerWidth < 640 ? 7 : 8);
     window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri World Imagery" }).addTo(map);
     map.createPane("wlTop").style.zIndex = 460;
-    S.bnd = window.L.geoJSON(D.boundary.geometry, { pane: "wlTop", interactive: false, style: { color: ECO.COLD.rust, weight: 2, fill: false, dashArray: "6 4" } }).addTo(map);
+    S.bnd = window.L.geoJSON(D.boundary.geometry, { pane: "wlTop", interactive: false, style: { color: "#ff8f6b", weight: 2, fill: false, dashArray: "6 4" } }).addTo(map);
     D.regions.filter(r => r.bbox).forEach(r => window.L.rectangle([[r.bbox[1], r.bbox[0]], [r.bbox[3], r.bbox[2]]], { pane: "wlTop", interactive: false, color: "#fff", weight: 1, dashArray: "3 5", fill: false }).addTo(map));
     layer(); stats();
     box.addEventListener("click", e => {

@@ -4,8 +4,10 @@
      ويُحدّث ScrollTrigger مع كل إطار تمرير. على اللمس يبقى تمرير الجهاز الأصلي.
    - كل قسم يظهر بحركة ناعمة عند وصوله بالتمرير (ScrollTrigger.batch).
    - الأرقام البارزة تعدّ من الصفر إلى قيمتها ثم تعود نصّها الأصلي حرفياً.
-   - الرئيسية و«عن المشروع» لهما حركتهما الخاصة (descent.js وabout.js).
-   مع «تقليل الحركة» في الجهاز: لا تمرير ناعم ولا ظهور متحرك ولا عدّ.
+   - افتتاحية الرئيسية: العنوان بـ BlurText، أشعة LightRays بلون المنصة،
+     ونجمة StarBorder تدور على الزر الأساسي (ملف reactbits.js).
+   مع «تقليل الحركة» في الجهاز: لا تمرير ناعم ولا ظهور متحرك ولا عدّ،
+   والأشعة تبقى صورة ثابتة.
    ===================================================================== */
 (function () {
   "use strict";
@@ -17,6 +19,8 @@
   const finePointer = mq("(hover: hover) and (pointer: fine)");
   const G = window.gsap, ST = window.ScrollTrigger;
   const hasGsap = !!(G && ST);
+  // التحميل كان بطيئاً جداً: صمّام CSS أظهر الافتتاحية، فلا نخفيها لنعيدها
+  const late = !window.performance || performance.now() > 2300;
 
   /* عناصر تظهر بالتمرير، وما يُستثنى منها (طبقات ثابتة ومشاهد ثلاثية الأبعاد) */
   const REVEAL = [".sec-head", ".paths-more", ".feature-study", ".kpi", ".stg", ".fx", ".duo-card", ".closing-in", ".row-head", ".rc",
@@ -175,6 +179,56 @@
   };
 
   /* ------------------------------------------------------------------
+     افتتاحية الرئيسية
+  ------------------------------------------------------------------ */
+  let intro = null, introPlayed = false;
+  function prepIntro() {
+    const hero = document.querySelector("#view-home .hx"); if (!hero) return;
+    const copy = hero.querySelector(".hx-copy"), h1 = copy && copy.querySelector("h1");
+    const bits = copy ? Array.from(copy.children).filter(x => x !== h1) : [];
+    const foot = hero.querySelector(".hx-data");
+    intro = { hero, h1, bits, foot, bt: null };
+    if (!hasGsap || reduced || late) return;
+    intro.bt = h1 && RB.blurText ? RB.blurText(h1, { delay: 90, blur: 12, distance: 22, direction: "bottom", stepDuration: 0.42 }) : null;
+    if (intro.bt) intro.bt.hide();
+    G.set(bits, { opacity: 0, translate: "0px 22px" });
+    if (foot) G.set(foot, { opacity: 0 });
+  }
+
+  function playIntro() {
+    if (introPlayed || !intro) return;
+    const view = document.getElementById("view-home");
+    if (!view || !view.classList.contains("active")) return;   // تُعرض أول مرة تُفتح فيها الرئيسية
+    introPlayed = true;
+    if (!hasGsap || reduced || late) return;
+    const { bits, foot, bt } = intro;
+    const [eyebrow, ...rest] = bits;
+    const tl = G.timeline({ defaults: { duration: 0.9, ease: "expo.out" } });
+    const up = { opacity: 1, translate: "0px 0px" };
+    if (eyebrow) tl.to(eyebrow, up, 0.1);
+    if (bt) tl.add(bt.play(), 0.25);
+    rest.forEach((el, i) => tl.to(el, up, 0.85 + i * 0.16));
+    if (foot) tl.to(foot, { opacity: 1, duration: 1.2, ease: "power2.out" }, 1.3);
+    tl.eventCallback("onComplete", () => G.set(bits.concat(foot || []), { clearProps: "opacity,translate" }));
+  }
+  // شاشة الترحيب (أول زيارة في الجلسة) تغطي الرئيسية 3 ثوانٍ: الافتتاحية تبدأ مع تلاشيها
+  let splashGate = null;
+  function whenSplashGone(fn) {
+    if (splashGate) { splashGate.push(fn); return; }
+    const sp = document.getElementById("splash");
+    if (!sp || sp.classList.contains("done")) { fn(); return; }
+    splashGate = [fn];
+    let fired = false;
+    const go = () => {
+      if (fired) return; fired = true; ob.disconnect(); clearTimeout(t);
+      setTimeout(() => { const q = splashGate; splashGate = null; q.forEach(f => f()); }, 120);
+    };
+    const ob = new MutationObserver(() => { if (sp.classList.contains("done") || !sp.isConnected) go(); });
+    ob.observe(sp, { attributes: true, attributeFilter: ["class"] });
+    const t = setTimeout(go, 4500);
+  }
+
+  /* ------------------------------------------------------------------
      تهيئة كل صفحة عند فتحها، ومتابعة ما يُرسم لاحقاً
   ------------------------------------------------------------------ */
   let currentView = null;
@@ -185,6 +239,7 @@
       counted.clear(); waiting.clear();
       if (hasGsap) disarm();
     }
+    if (v.id === "view-home" && !introPlayed) whenSplashGone(playIntro);
     if (!hasGsap || reduced) return;
     arm(candidates(Array.from(v.querySelectorAll(REVEAL))));
     scanCounts(v);
@@ -233,6 +288,7 @@
 
   // نجهّز الافتتاحية الآن (قبل أول رسم) حتى لا يظهر العنوان ثم يختفي؛
   // من هنا تمسك GSAP الحالة الأولى بدل قاعدة CSS المؤقتة
+  try { prepIntro(); } catch (e) { console.error(e); }
   html.classList.add("mo-run");
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

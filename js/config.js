@@ -19,19 +19,6 @@ ECO.PROJECT = {
   year: "2026 – 2027"
 };
 
-/* ---------- ألوان الهوية للرسوم واللوحات (المقابل النصي لـ css/tokens.css) ----------
-   COL حسب النظام المختار، وCOLD الداكن دائماً للخرائط والمشاهد ثلاثية الأبعاد */
-ECO.THEME = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-ECO.PAL = {
-  light: { river: "#1c46d0", chloro: "#0b7a53", silt: "#b87a0c", rust: "#b1461a", crimson: "#c02a3a", violet: "#6644c0", olive: "#8f7a00", rose: "#a43c6c", indigo: "#7a2e6e", slate: "#4a587a", text: "#0a1740", muted: "#455275", faint: "#5d6a8b", ink0: "#f2f5f9", grid: "rgba(16,38,102,0.1)" },
-  dark: { river: "#86a9ff", chloro: "#5bd3a1", silt: "#ecbb55", rust: "#f58f5c", crimson: "#f76b78", violet: "#b79dff", olive: "#e8d35a", rose: "#f0a0c4", indigo: "#dc9ccf", slate: "#b9c5e2", text: "#eaf0ff", muted: "#a5b3d4", faint: "#8391b6", ink0: "#070d20", grid: "rgba(158,182,246,0.12)" }
-};
-ECO.COL = ECO.PAL[ECO.THEME];
-ECO.COLD = ECO.PAL.dark;
-ECO.rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(",");
-ECO.RGB = Object.fromEntries(Object.entries(ECO.COL).filter(([, v]) => v[0] === "#").map(([k, v]) => [k, ECO.rgb(v)]));
-ECO.tint = (k, a) => `rgba(${ECO.RGB[k]},${a})`;
-
 /* ---------- محطات الرصد على امتداد نهر دجلة ---------- */
 ECO.STATIONS = [
   { id: "tikrit",  name: "تكريت",   lat: 34.6071, lon: 43.6782, note: "مركز محافظة صلاح الدين – المحطة الرئيسية" },
