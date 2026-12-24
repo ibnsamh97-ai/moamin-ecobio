@@ -1,0 +1,7 @@
+version=1.0.2
+versionCode=53
+signed=true
+commit=2858ccbc5ce8c0453f3d8dd599dafd49799c4be3
+built=2026-12-24T05:51:58Z
+aab_bytes=7803975
+apk_bytes=8035056
