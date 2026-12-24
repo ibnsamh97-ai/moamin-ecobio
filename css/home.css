@@ -203,7 +203,7 @@
    مشاهد المنصة
 ================================================================ */
 .hm-shots { background: var(--ink-1); padding-block: clamp(70px, 9vw, 120px); overflow: hidden; }
-.shots-row { display: flex; gap: 20px; margin-top: 38px; padding-inline: max(var(--gut, 24px), calc((100vw - 1320px) / 2 + 24px)); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 14px; scroll-padding-inline: 24px; }
+.shots-row { display: flex; gap: 20px; margin-top: 38px; padding-inline: max(var(--gut, 24px), calc((100vw - 1320px) / 2 + 24px)); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 14px; scroll-padding-inline: max(var(--gut, 24px), calc((100vw - 1320px) / 2 + 24px)); }
 .shots-row a { flex: 0 0 min(540px, 80vw); scroll-snap-align: start; color: var(--text); }
 .shots-row a:hover { text-decoration: none; }
 .shots-row img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-radius: 4px; background: #0f1833; transition: border-radius .6s var(--e-out); }

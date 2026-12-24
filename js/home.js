@@ -57,7 +57,7 @@
     const c = R.air, st = v => v === null ? "wait" : v === false ? "off" : "", a = c && c[ECO.AQI_HEAD];
     box.innerHTML = [
       row("monitor", "الغبار الدقيق PM2.5", c ? U.fmt(c.pm2_5, 0) : null, "µg/m³", c && U.isNum(a) ? `الهواء في تكريت: ${U.aqiBand(a).label}` : "", st(c)),
-      row("wind", "الريح", R.wind ? U.fmt(R.wind.v, 0) : null, "كم/س", R.wind ? `تهب من ${DIR[Math.round(R.wind.d / 45) % 8]}، والحرارة ${U.fmt(R.wind.t, 0)}°` : "", st(R.wind)),
+      row("wind", "الريح", R.wind ? U.fmt(R.wind.v, 0) : null, "كم/س", R.wind ? `تهب من ${DIR[Math.round(R.wind.d / 45) % 8]}، والحرارة <bdi dir="ltr">${U.fmt(R.wind.t, 0)}°</bdi>` : "", st(R.wind)),
       row("twin", "تصريف دجلة", R.q ? U.fmt(R.q.v, 0) : null, "م³/ث", R.q ? (Math.abs(R.q.p) < 3 ? "قريب من الأسبوع الماضي" : `${R.q.p > 0 ? "أعلى" : "أقل"} من الأسبوع الماضي بـ ${Math.abs(Math.round(R.q.p))}%`) : "", st(R.q)),
       row("sats", "المرور القادم لقمر يصوّر", R.pass ? R.pass.when : null, "", R.pass ? U.esc(R.pass.name) : "", st(R.pass))
     ].join("");
@@ -106,7 +106,7 @@
     box.innerHTML = Y.map((r, i) => `<i style="--c:${col(r.tmean - mu)};--n:${i}"></i>`).join("") + `<b class="heat-cur"></b>`;
     const cur = box.querySelector(".heat-cur"), els = box.querySelectorAll("i"); let at = Y.length - 1;
     const set = i => { at = U.clamp(i, 0, Y.length - 1); const r = Y[at], d = r.tmean - mu; cur.style.setProperty("--x", ((at + .5) / Y.length * 100).toFixed(3) + "%"); els.forEach((e, j) => e.classList.toggle("on", j === at)); box.setAttribute("aria-valuenow", r.y); box.setAttribute("aria-valuetext", `${r.y}، ${U.fmt(r.tmean, 1)} درجة`);
-      read.innerHTML = `<b>${r.y}</b><span>المعدل السنوي <strong>${U.fmt(r.tmean, 1)}°</strong>، ${Math.abs(d) < .05 ? "بقدر معدل 1961–1990" : `${d > 0 ? "أحرّ" : "أبرد"} من المعدل بـ <strong>${U.fmt(Math.abs(d), 1)}°</strong>`}. بلغت الحرارة 45° أو أكثر في <strong>${r.d45}</strong> يوماً، وأعلاها <strong>${U.fmt(r.hot, 1)}°</strong>.</span>`; };
+      read.innerHTML = `<b>${r.y}</b><span>المعدل السنوي <strong><bdi dir="ltr">${U.fmt(r.tmean, 1)}°</bdi></strong>، ${Math.abs(d) < .05 ? "بقدر معدل 1961–1990" : `${d > 0 ? "أحرّ" : "أبرد"} من المعدل بـ <strong><bdi dir="ltr">${U.fmt(Math.abs(d), 1)}°</bdi></strong>`}. بلغت الحرارة 45° أو أكثر في <strong>${r.d45}</strong> يوماً، وأعلاها <strong><bdi dir="ltr">${U.fmt(r.hot, 1)}°</bdi></strong>.</span>`; };
     box.setAttribute("aria-valuemin", Y[0].y); box.setAttribute("aria-valuemax", Y[Y.length - 1].y);
     // الزمن هنا من اليسار إلى اليمين كما في الخطوط الأصلية لـ Ed Hawkins
     const mv = e => { const r = box.getBoundingClientRect(); set(Math.floor((e.clientX - r.left) / r.width * Y.length)); };
@@ -114,7 +114,7 @@
     box.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 }[e.key]; if (d) { e.preventDefault(); set(at + d); } });
     set(Y.length - 1);
     const get = n => L.get(n).catch(() => null), [fl, wc] = await Promise.all([get("flares.json"), get("water-change.json")]), F = [];
-    const d10 = U.mean(Y.slice(-10).map(r => r.tmean)) - mu; F.push(["stripes", `${U.fmt(d10, 1)}°`, "أحرّ: تكريت في آخر عشر سنوات مقارنة بمعدل 1961–1990"]);
+    const d10 = U.mean(Y.slice(-10).map(r => r.tmean)) - mu; F.push(["stripes", `<bdi dir="ltr">+${U.fmt(d10, 1)}°</bdi>`, "زادت حرارة تكريت في آخر عشر سنوات عن معدل 1961–1990"]);
     const th = wc && wc.regions ? wc.regions.find(r => r.id === "tharthar") : null; if (th) F.push(["waterloss", `${U.fmt(th.lost_km2 + th.perm_to_seasonal_km2, 0)} كم²`, "من ماء الثرثار ضاعت أو صارت تجفّ بين 1984 و2021"]);
     const site = fl && fl.sites ? fl.sites.filter(s => s.in_prov).sort((a, b) => b.days - a.days)[0] : null; if (site) F.push(["flares", `${site.days} يوماً`, `رأت فيها الأقمار ناراً في ${site.name || "موقع نفطي"} خلال سنة`]);
     $("lvh-facts").innerHTML = F.map(([h, v, t]) => `<a href="#${h}"><b>${v}</b><span>${U.esc(t)}</span></a>`).join("");

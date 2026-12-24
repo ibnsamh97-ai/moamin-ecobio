@@ -143,9 +143,9 @@
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const v = K.ll2v(s + (n - s) * j / NY, w + (e - w) * i / NX, R); pos.push(v.x, v.y, v.z); uv.push(i / NX, j / NY); }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: tex }, k: { value: 0 }, feather: { value: 0.08 } },
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: tex }, k: { value: 0 }, feather: { value: 0.08 }, gain: { value: 1.05 }, cut: { value: 1 } },
       vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-      fragmentShader: "precision highp float; uniform sampler2D map; uniform float k, feather; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); vec2 e = smoothstep(vec2(0.0), vec2(feather), vUv) * smoothstep(vec2(0.0), vec2(feather), 1.0 - vUv); float z = smoothstep(0.02, 0.08, max(c.r, max(c.g, c.b))); gl_FragColor = vec4(c.rgb * 1.05, c.a * e.x * e.y * k * z); }" });
+      fragmentShader: "precision highp float; uniform sampler2D map; uniform float k, feather, gain, cut; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); vec2 e = smoothstep(vec2(0.0), vec2(feather), vUv) * smoothstep(vec2(0.0), vec2(feather), 1.0 - vUv); float z = mix(1.0, smoothstep(0.02, 0.08, max(c.r, max(c.g, c.b))), cut); gl_FragColor = vec4(c.rgb * gain, c.a * e.x * e.y * k * z); }" });
     return new T.Mesh(g, m);
   };
   K.line = (pts, color, opacity = 1) => new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));

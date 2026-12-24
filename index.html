@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/live.css">
 <link rel="stylesheet" href="css/identity.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/earth.css">
 <!--/ECO:CSS-->
 <script>try{var d=document.documentElement,t=localStorage.getItem("ecobio:theme");t&&(t=t.replace(/"/g,""));d.dataset.theme=t==="dark"?"dark":"light";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("mo")}catch(e){}</script>
 </head>
@@ -404,6 +405,23 @@
     </div></div>
     <div id="sw-root" data-mo-skip></div>
   </div>
+</section>
+
+<!-- ======================= الأرض الآن ======================= -->
+<section class="view" id="view-earth" data-title="الأرض الآن">
+  <div class="wrap"><div class="view-head"><div>
+    <h2>الأرض الآن</h2>
+    <p>كوكب تلبّسه الأقمار صورة جديدة كل يوم. اختر ما تريد أن تراه، وارجع بالأيام، واضغط أي مكان لتقرأ قيمته.</p>
+  </div></div></div>
+  <div id="en-root" data-mo-skip></div>
+</section>
+
+<!-- ======================= الحياة المسجّلة ======================= -->
+<section class="view" id="view-life" data-title="الحياة المسجّلة">
+  <div class="wrap"><div class="view-head"><div>
+    <h2>الحياة المسجّلة على دجلة</h2>
+    <p>كل طائر وحيوان ونبات رصده الناس في صلاح الدين وحولها ووصل إلى قاعدة GBIF العالمية، بصورته ومكانه وشهره.</p>
+  </div></div><div id="lf-root" data-mo-skip></div></div>
 </section>
 
 <section class="view" id="view-sats" data-title="الأقمار فوق راسك">
@@ -1682,7 +1700,7 @@
 
 <nav class="bottombar" id="bottombar" aria-label="تنقل سريع"></nav>
 <div id="report-stage" aria-hidden="true"></div>
-<footer class="foot" id="foot"></footer>
+<footer class="foot on-dark" id="foot"></footer>
 
 <!-- إعدادات Gemini -->
 <div class="modal" id="settings" hidden>
@@ -1779,6 +1797,9 @@
 <script src="js/live-flares.js"></script>
 <script src="js/live-flyover.js"></script>
 <script src="js/earthkit.js"></script>
+<script src="js/gibs-maps.js"></script>
+<script src="js/earth-now.js"></script>
+<script src="js/life.js"></script>
 <script src="js/descent.js"></script>
 <script src="js/home.js"></script>
 <script src="js/app.js"></script>
