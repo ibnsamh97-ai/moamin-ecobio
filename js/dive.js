@@ -32,20 +32,27 @@
   function tiles(z, nx, ny, order) {
     const x0 = Math.round(tx(AIM[1], z) - nx / 2), y0 = Math.round(ty(AIM[0], z) - ny / 2), cv = document.createElement("canvas"), o = { ok: false, mesh: null, asked: false };
     o.load = () => {
-      if (o.asked) return; o.asked = true; cv.width = nx * 256; cv.height = ny * 256; const c = cv.getContext("2d"), jobs = []; let got = 0;
+      if (o.asked) return; o.asked = true; cv.width = nx * 256; cv.height = ny * 256; const c = cv.getContext("2d"), jobs = []; let got = 0, esri = 0;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
         const X = x0 + i, Y = y0 + j, put = u => K.image(u, 25000).then(im => { c.drawImage(im, i * 256, j * 256, 256, 256); got++; });
-        jobs.push(put(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${z}/${Y}/${X}.jpg`).catch(() => put(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${Y}/${X}`)).catch(() => { }));
+        jobs.push(put(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${z}/${Y}/${X}.jpg`).catch(() => put(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${Y}/${X}`).then(() => { esri++; })).catch(() => { }));
       }
       Promise.all(jobs).then(() => {
         if (got < nx * ny * 0.75) return; const t = new T.CanvasTexture(cv); t.anisotropy = 8;
         const m = K.patch(t, [tlon(x0, z), 0, tlon(x0 + nx, z), 1], 1), pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv;
         for (let n = 0; n < pos.count; n++) { const v = K.ll2v(tlat(y0 + (1 - uv.getY(n)) * ny, z), tlon(x0 + uv.getX(n) * nx, z), 1); pos.setXYZ(n, v.x, v.y, v.z); }
         pos.needsUpdate = true; m.geometry.computeBoundingSphere(); m.frustumCulled = false; m.material.depthTest = false; m.material.uniforms.cut.value = 0; m.renderOrder = order; m.visible = false;
-        G.scene.add(m); o.mesh = m; o.ok = true; const cr = $("hx-credit"); if (cr) { cr.hidden = false; cr.innerHTML = `صور تكريت: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> من EOX، بيانات Copernicus Sentinel معدّلة 2023`; }
+        G.scene.add(m); o.mesh = m; o.ok = true; credit(esri > got / 2);
       });
     };
     return o;
+  }
+
+  // سطر المصدر يذكر الجهة التي وصلت منها الصور فعلاً
+  function credit(esri) {
+    const c = $("hx-credit"), t = $("hx-src"); if (!c) return; c.hidden = false;
+    c.innerHTML = esri ? "صور تكريت: Esri World Imagery" : `صور تكريت: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> من EOX، بيانات Copernicus Sentinel معدّلة 2023`;
+    if (t) t.textContent = esri ? "من صور Sentinel-2، بدقة 10 أمتار، تتابع المنصة عكورة النهر وطحالبه، ومنها تعرف أين تأخذ عيّنتك." : "بهذه الصور من Sentinel-2، بدقة 10 أمتار، تتابع المنصة عكورة النهر وطحالبه، ومنها تعرف أين تأخذ عيّنتك.";
   }
 
   /* ---------- المشهد ---------- */
@@ -82,6 +89,8 @@
     G.askIraq = () => { if (asked) return; asked = true; const im = n => K.texture(K.gibs(TC, K.day(n), { bbox: BB, w: 1536, h: 1244 }), 40000); im(1).catch(() => im(2)).then(t => { const m = K.patch(t, BB, 1); m.material.depthTest = false; m.frustumCulled = false; m.renderOrder = 1; m.visible = false; scene.add(m); G.pI = m; }).catch(() => { }); };
     G.t9 = tiles(9, 4, 4, 2); G.t12 = tiles(12, 5, 5, 3); G.t14 = sm ? tiles(14, 5, 8, 4) : tiles(14, 8, 6, 4);
     G.floor = Math.log(0.2); size(); if (window.ResizeObserver) new ResizeObserver(size).observe(canvas); else window.addEventListener("resize", size); drag(); updateStations(ECO._lastCurrent);
+    // أول درجة من صور القرب تُجلب بهدوء قبل أن يبدأ الزائر بالنزول، إلا مع توفير البيانات
+    const net = navigator.connection || {}; if (!reduced && !net.saveData && !/2g/.test(net.effectiveType || "")) setTimeout(() => { if (on) G.t9.load(); }, 3500);
   }
   const tag = (txt, cls) => { const e = document.createElement("span"); e.className = "ds-tag " + cls; e.innerHTML = cls === "is-sat" ? txt : `<i></i>${txt}`; labels.appendChild(e); return e; };
   function size() { if (!G) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; G.R.setPixelRatio(Math.min(window.devicePixelRatio || 1, K.small() ? 1.6 : 1.8)); G.R.setSize(w, h, false); G.w = w; G.h = h; }
