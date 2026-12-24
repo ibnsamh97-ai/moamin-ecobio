@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/identity.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/earth.css">
+<link rel="stylesheet" href="css/about.css">
 <!--/ECO:CSS-->
 <script>try{var d=document.documentElement,t=localStorage.getItem("ecobio:theme");t&&(t=t.replace(/"/g,""));d.dataset.theme=t==="dark"?"dark":"light";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("mo")}catch(e){}</script>
 </head>
@@ -1647,55 +1648,60 @@
   </div>
 </section>
 
-<section class="view" id="view-about" data-title="عن المشروع">
-  <div class="wrap">
-    <div class="view-head"><div><h2>عن المشروع</h2></div></div>
-    <div class="about-hero">
-      <div class="panel">
-        <h3 class="u-fs1_2r-lh1_6" id="ab-title"></h3>
-        <dl class="kv u-mt16" id="ab-kv"></dl>
-      </div>
-      <div class="panel prose">
-        <h3 class="u-mb8">أهداف المشروع</h3>
-        <ul>
-          <li>رصد ملوثات الهواء فوق نهر دجلة في صلاح الدين اعتماداً على بيانات الأقمار الصناعية وتحديثها آلياً.</li>
-          <li>توظيف التعلم الآلي لكشف الحالات الشاذة والتنبؤ بتراكيز الجسيمات العالقة.</li>
-          <li>تقييم جودة المياه بمؤشري WQI وHPI وربط النتائج بطرق المعالجة الحيوية المناسبة.</li>
-          <li>تقديم محتوى تعليمي تفاعلي ثلاثي الأبعاد لآليات التلوث والمعالجة.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="grid g-2 u-mt16">
-      <div class="panel prose">
-        <h3 class="u-mb8">المنهجية</h3>
-        <ul>
-          <li><b>بيانات الهواء:</b> نموذج Copernicus CAMS العالمي (دقة 0.4° ≈ 45 كم، تحديث كل 12 ساعة) عبر Open-Meteo، ويدمج أرصاد أقمار مثل Sentinel-5P وMODIS.</li>
-          <li><b>الصور الفضائية:</b> طبقات NASA GIBS اليومية (VIIRS، MODIS، OMI) للهباء وNO₂ والغطاء النباتي.</li>
-          <li><b>التعلم الآلي:</b> انحدار Ridge بمتغيرات جوية وزمنية وقيمة سابقة، مع تقييم R² وRMSE وMAE على 20% من البيانات.</li>
-          <li><b>كشف الشذوذ:</b> Robust Z-score بالوسيط والانحراف المطلق الوسيط (MAD).</li>
-          <li><b>جودة المياه:</b> WQI بطريقة Brown وآخرون (المتوسط الحسابي الموزون)، وHPI لـ Mohan وآخرون (1996).</li>
-          <li><b>المساعد الذكي:</b> Gemini API مع تعليمات نظام وقاعدة معرفة متخصصة.</li>
-          <li><b>لون الماء:</b> مؤشر Forel-Ule من زاوية اللون في فضاء CIE 1931 وفق جدول Wang وآخرون (2021).</li>
-          <li><b>الرواسب والمخاطر:</b> Igeo (Müller 1969)، CF وRI (Håkanson 1980)، PLI (Tomlinson 1980)، ونموذج المخاطر الصحية لـ US EPA.</li>
-        </ul>
-      </div>
-      <div class="panel prose">
-        <h3 class="u-mb8">حدود الدقة</h3>
-        <ul>
-          <li>قراءات الهواء ناتجة عن نموذج يدمج أرصاد الأقمار الصناعية بدقة مكانية نحو 45 كم، فهي تمثل المنطقة لا نقطة بعينها، ولا تغني عن محطات القياس الأرضية.</li>
-          <li>صور الأقمار تتأثر بالغيوم، وبعض الطبقات (مثل NO₂) تتأخر بضعة أيام.</li>
-          <li>مؤشرا العكورة والكلوروفيل من صور Sentinel-2 نسبيان، يصلحان للمقارنة عبر الزمن والمكان، وتحويلهما إلى تراكيز يحتاج معايرة بعيّنات مختبرية؛ لذلك تبقى نتائج المياه الكمية من التحليل المختبري.</li>
-          <li>قراءة لون الماء من صورة الهاتف (Forel-Ule) مؤشر تقريبي للفرز، ولا تغني عن التحليل المختبري.</li>
-          <li>بحوث جامعة تكريت في المنصة منقولة كما نُشرت؛ مواقعها على الخريطة تقريبية لأن البحوث لم تنشر إحداثيات المحطات.</li>
-          <li>عند انقطاع الاتصال لا تعرض المنصة أي أرقام تقديرية بدل البيانات الحقيقية.</li>
-          <li>محاكاة النهر والعالم المجهري تعليمية ونسبها تقريبية.</li>
-        </ul>
-        <h3 class="u-m14_0_8">التقنيات</h3>
-        <div class="sources"><span class="chip tone-none">Three.js (WebGL)</span><span class="chip tone-none">Leaflet</span><span class="chip tone-none">Chart.js</span><span class="chip tone-none">Gemini API</span><span class="chip tone-none">JavaScript</span><span class="chip tone-none">GitHub Actions</span><span class="chip tone-none">Vercel</span><span class="chip tone-none">GSAP · Lenis</span></div>
-      </div>
-    </div>
+<section class="view" id="view-about" data-title="عن المشروع" data-mo-skip>
+  <div class="ab-story on-dark" id="ab-story">
+    <div class="ab-bg" aria-hidden="true"><canvas id="ab-canvas"></canvas></div>
+    <section class="ab-step"><div><h1>النهر واسع، والعيّنة قنينة واحدة</h1><p>طالب يقف على ضفة دجلة في تكريت ويملأ قنينة. نتيجتها صحيحة، لكنها تخص نقطة واحدة في ساعة واحدة. ماذا عن بقية النهر، وعن الشهر الماضي؟</p></div></section>
+    <section class="ab-step"><div><h2>القمر يمر فوق النهر كله</h2><p>صور Sentinel-2 مجانية، تصل كل بضعة أيام، وفيها يظهر الماء العكر والطحالب بلون مختلف. المنصة تقرأها مربّعاً مربّعاً وتدلّك على المكان الذي يستحق عيّنة.</p></div></section>
+    <section class="ab-step"><div><h2>والمختبر يقول ما معنى اللون</h2><p>القمر يرى اللون ولا يعرف الرصاص أو الفوسفات. لذلك تأخذ عيّنات من المواقع التي اختلف لونها، وتدخل نتائجها، فتفحصها المنصة وتقارنها بالمواصفة العراقية.</p></div></section>
+    <section class="ab-step"><div><h2>ثم تبدأ المعالجة بالحياة</h2><p>بكتيريا وقصب ومواد مازّة رخيصة. تصمّم المنصة التجربة، وتحسب السعة والكفاءة، وتربط النتيجة بما نشره غيرك، حتى تصل إلى تقرير تقدّمه لمشرفك.</p><p class="faint">توزيع الألوان على النهر هنا رسم يشرح الفكرة، وليس قياساً.</p></div></section>
   </div>
+
+  <section class="ab-id wrap">
+    <h2 id="ab-title"></h2>
+    <dl class="ab-kv" id="ab-kv"></dl>
+    <p><a class="link-btn" href="#campus">ادخل القسم ثلاثي الأبعاد<svg aria-hidden="true"><use href="#i-chev"/></svg></a> <a class="link-btn" href="#deanery">زر عمادة الكلية<svg aria-hidden="true"><use href="#i-chev"/></svg></a></p>
+  </section>
+
+  <section class="ab-data" aria-labelledby="ab-data-h">
+    <div class="wrap">
+      <header><h2 id="ab-data-h">من أين يأتي كل رقم</h2><p>اضغط أي مصدر لترى إلى أي الأدوات يذهب. والحالة بجانب كل اسم قياس من جهازك في هذه اللحظة.</p></header>
+      <div class="ab-flow" id="ab-flow"><ul class="ab-src" id="ab-src"></ul><svg class="ab-wires" id="ab-wires" preserveAspectRatio="none" aria-hidden="true"></svg><ul class="ab-tools" id="ab-tools"></ul></div>
+      <p class="ab-pg"><span id="ab-ping-t" role="status"></span><button type="button" class="btn btn-sm" id="ab-ping"><svg aria-hidden="true"><use href="#i-refresh"/></svg>افحصها مرة أخرى</button></p>
+    </div>
+  </section>
+
+  <section class="ab-meth wrap" aria-labelledby="ab-m-h">
+    <h2 id="ab-m-h">كيف تُحسب النتائج</h2>
+    <dl>
+      <div><dt>الهواء</dt><dd>نموذج Copernicus CAMS العالمي بدقة 0.4° (نحو 45 كم) وتحديث كل 12 ساعة، ويدمج أرصاد أقمار مثل Sentinel-5P وMODIS.</dd></div>
+      <div><dt>جودة الماء</dt><dd>WQI بالمتوسط الحسابي الموزون (Brown وآخرون)، وHPI لـ Mohan وآخرين (1996)، بحدود المواصفة العراقية 417.</dd></div>
+      <div><dt>عكورة النهر وطحالبه</dt><dd>مؤشرا NDTI وNDCI من نطاقات Sentinel-2 المصحّحة جوياً (L2A).</dd></div>
+      <div><dt>التوقّع</dt><dd>انحدار Ridge بمتغيرات الطقس والزمن والقيمة السابقة، مع R² وRMSE وMAE على 20% من البيانات لم يرها النموذج.</dd></div>
+      <div><dt>الأيام الشاذة</dt><dd>Robust Z-score بالوسيط والانحراف المطلق الوسيط، فلا تفسده القيم المتطرفة نفسها.</dd></div>
+      <div><dt>الرواسب والخطر الصحي</dt><dd>Igeo (Müller 1969) وCF وRI (Håkanson 1980) وPLI (Tomlinson 1980)، ونموذج الخطر لوكالة US EPA.</dd></div>
+      <div><dt>لون الماء من الصورة</dt><dd>مقياس Forel-Ule من زاوية اللون في فضاء CIE 1931 وفق Wang وآخرين (2021).</dd></div>
+      <div><dt>المساعد الذكي</dt><dd>نموذج Gemini بتعليمات وقاعدة معرفة خاصة بالمنصة، ولا يُعتمد مرجعاً في الرسالة.</dd></div>
+    </dl>
+  </section>
+
+  <section class="ab-lim" aria-labelledby="ab-l-h">
+    <div class="wrap">
+      <h2 id="ab-l-h">متى لا تكفي المنصة وحدها</h2>
+      <ul>
+        <li>قراءة الهواء تمثل منطقة بعرض 45 كم تقريباً، لا شارعاً بعينه، ولا تغني عن محطة قياس.</li>
+        <li>مؤشرات الماء من الفضاء نسبية. تصلح لمقارنة مكان بمكان ويوم بيوم، ولا تعطي تركيزاً دون معايرة بعيّنات.</li>
+        <li>الغيوم تحجب الصور، وبعض الطبقات تتأخر يوماً إلى خمسة أيام.</li>
+        <li>لون الماء من صورة الهاتف فرز سريع، والحكم للتحليل المختبري.</li>
+        <li>مواقع بحوث الجامعة على الخريطة تقريبية، لأن البحوث لم تنشر إحداثيات محطاتها.</li>
+        <li>مشاهد النهر والمجهر والمختبر الافتراضي للتعليم، ونسبها تقريبية.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ab-tech wrap"><h2>مبنية لتعمل على أي هاتف</h2><p>الحسابات تجري في متصفحك، ونتائج عيّناتك لا تُرسل إلى أي خادم. المشاهد ثلاثية الأبعاد بـ Three.js، والخرائط بـ Leaflet، والرسوم بـ Chart.js، ومواقع الأقمار بـ satellite.js، وتتحدّث البيانات اليومية آلياً بـ GitHub Actions، والاستضافة على Vercel.</p><p><a class="btn btn-primary btn-lg" href="#home">ابدأ من المدار</a></p></section>
 </section>
+
 </main>
 
 <nav class="bottombar" id="bottombar" aria-label="تنقل سريع"></nav>
@@ -1800,6 +1806,7 @@
 <script src="js/gibs-maps.js"></script>
 <script src="js/earth-now.js"></script>
 <script src="js/life.js"></script>
+<script src="js/about.js"></script>
 <script src="js/descent.js"></script>
 <script src="js/home.js"></script>
 <script src="js/app.js"></script>

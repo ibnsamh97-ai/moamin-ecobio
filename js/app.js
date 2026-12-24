@@ -21,7 +21,7 @@
     const P = ECO.profile();
     U.$("#ab-title").textContent = P.titleAr;
     U.$("#ab-kv").innerHTML = [["اسم الطالب", P.student], ["المشرف", P.supervisor], ["الجامعة", P.university], ["الكلية", P.college], ["القسم", P.department], ["التخصص", P.specialty], ["العام الدراسي", P.year]]
-      .map(([k, v]) => `<dt>${k}</dt><dd>${U.esc(v)}</dd>`).join("");
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${U.esc(v)}</dd></div>`).join("");
     U.$("#foot-l").textContent = `${P.name} · ${P.department} · ${P.college} · ${P.university} · ${P.year}`;
   }
 
