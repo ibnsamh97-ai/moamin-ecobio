@@ -127,6 +127,8 @@ a.link-btn:hover svg { transform: translateX(-3px); }
 a:hover > .mi-ic, a:hover > .tt-ic, a:hover > .tc-ic, a:hover .tc-ic, a:hover .tt-ic, a.active > .mi-ic, a:focus-visible .tt-ic { border-radius: 50%; background: var(--hue, var(--river)); color: var(--on-accent); }
 .co-ic { background: var(--chloro); color: var(--on-accent); border-radius: 50%; }
 
+.cc-ic, .module .ic { border-radius: 5px; background: color-mix(in srgb, var(--river) 11%, transparent); color: var(--river); box-shadow: none; }
+
 /* ---------------- رأس الأداة ---------------- */
 .crumbs { background: var(--ink-1); border-bottom: 1px solid var(--line); }
 .crumb-trail .c-sec { color: var(--hue); font-weight: 600; }
@@ -196,3 +198,12 @@ footer.foot .foot-brand p, footer.foot .foot-bar, footer.foot .foot-bar * { colo
 
 /* بطاقات فوق المشاهد الداكنة خارج صندوقها */
 .fo-card { --x: 0; background: rgb(9 16 38 / .82); border-radius: var(--r-md); color: #eaf0ff; border-color: rgb(158 182 246 / .3); }
+
+@media (max-width: 760px) {
+  .crumbs-in { gap: 8px; }
+  .c-acts { display: flex; flex-wrap: nowrap; width: 100%; gap: 6px; }
+  .crumbs-in .c-learn { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: .8rem; min-height: 38px; gap: 5px; white-space: nowrap; }
+  .crumbs-in .c-learn:not(.c-coach) svg { display: none; }
+  .view-head { padding-top: 0; margin-bottom: 20px; }
+  .tl-chips { margin-inline: 0; }
+}

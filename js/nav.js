@@ -471,6 +471,8 @@
       const lesson = !NO_LESSON.has(v) ? `<span class="c-acts"><button type="button" class="c-learn c-coach" data-coach="${v}">${ico("i-spark")}<span>علّمني خطوة بخطوة</span></button>${v !== "assistant" ? `<button type="button" class="c-learn" data-explain="${v}">${ico("i-chat")}<span>اشرح لي النتيجة</span></button>` : ""}<a class="c-learn" href="#learn&t=${v}">${ico("i-learn")}<span>دليل الأداة</span></a></span>` : "";
       cr.innerHTML = `<div class="crumbs-in"><ol class="crumb-trail"><li><a href="#home">الرئيسية</a></li><li><a class="c-sec" href="#${s.id}">${ico(s.icon)}${s.label}</a></li><li aria-current="page">${esc(TOOLS[v].label)}</li></ol>${lesson}${sibs}</div>`;
       view.insertBefore(cr, view.firstChild);
+      // على الهاتف: تبويب الأداة الحالية ظاهر في شريطها دون تحريك الصفحة
+      requestAnimationFrame(() => { const b = cr.querySelector(".sibs"), c = b && b.querySelector("[aria-current]"); if (c && b.scrollWidth > b.clientWidth) b.scrollLeft += c.getBoundingClientRect().left + c.offsetWidth / 2 - b.getBoundingClientRect().left - b.clientWidth / 2; });
     }
     const nx = (NEXT[v] || []).filter(([t]) => has(t));
     if (nx.length) {

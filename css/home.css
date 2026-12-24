@@ -38,8 +38,9 @@
 .ds-hero { min-height: 100vh; min-height: 100svh; }
 .ds-copy { width: min(620px, 47vw); pointer-events: auto; color: var(--text); }
 .ds-copy > * + * { margin-top: 20px; }
-.ds-hero h1 { font-weight: 800; font-size: clamp(2.35rem, 5.15vw, 4.9rem); line-height: 1.24; }
-.ds-hero .ds-copy { width: min(700px, 52vw); }
+.ds-hero h1 { font-weight: 800; font-size: clamp(2.2rem, min(5.15vw, 9.2vh), 4.9rem); line-height: 1.24; }
+@media (min-width: 901px) { .ds-hero { padding-top: var(--header-h); } }
+.ds-hero .ds-copy { width: min(660px, 47vw); }
 #view-home .ds-copy h2 { font-size: clamp(1.75rem, 3.3vw, 3rem); }
 .ds-copy > p { font-size: clamp(1.03rem, 1.25vw, 1.2rem); line-height: 1.9; color: var(--text-2); max-width: 54ch; }
 .ds-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px !important; }
@@ -100,6 +101,7 @@
   .ds-num b { font-size: 2.3rem; } .ds-num span { font-size: 1.35rem; } .ds-num small { font-size: .78rem; }
   .ds-tag.is-sat { font-size: .68rem; }
   .ds-ch:not(.ds-hero):not(.ds-last) .ds-copy::before { content: ""; position: absolute; z-index: -1; inset-inline: 0; height: 74vh; margin-top: -13vh; background: linear-gradient(transparent, var(--veil, rgb(5 11 28 / .86)) 24%, var(--veil, rgb(5 11 28 / .86)) 82%, transparent); }
+  .ds-hero .ds-copy::before { content: ""; position: absolute; z-index: -1; inset-inline: 0; bottom: 0; height: 74%; background: linear-gradient(transparent, rgb(5 11 28 / .72) 34%, rgb(5 11 28 / .9)); }
   .ds-ch.on-light { --veil: rgb(242 245 249 / .82); }
   .ds-last { flex-direction: column; align-items: center; justify-content: center; padding-bottom: 60px; min-height: 0; padding-top: 30vh; }
   .ds-paper { width: min(300px, 74vw); margin: 0; }
@@ -177,7 +179,7 @@
 .now-note { color: var(--muted); font-size: .8rem; line-height: 1.75; margin-top: 14px; }
 .now-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 @media (max-width: 960px) { .now-in { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 560px) { .now-map figcaption { grid-template-columns: 1fr; } .now-map { margin-inline: calc(-1 * var(--gut, 20px)); } .now-img { border-radius: 0; } .now-map figcaption { padding-inline: var(--gut, 20px); } .now-cta .btn { flex: 1 1 auto; justify-content: center; } }
+@media (max-width: 560px) { .now-map figcaption { grid-template-columns: 1fr; } .now-map { margin-inline: -24px; } .now-img { border-radius: 0; } .now-map figcaption { padding-inline: 24px; } .now-cta .btn { flex: 1 1 auto; justify-content: center; } }
 
 /* ================================================================
    كل خط سنة
