@@ -299,10 +299,10 @@ ${corr.join("\n") || "لا توجد"}` }] }],
   function renderCorr() {
     const R = S.res, P = R.P;
     if (P.length < 2) { U.$("#an-p-corr").innerHTML = `<p class="empty">اختر معيارين على الأقل لحساب الارتباط.</p>`; return; }
-    const col = r => { if (!U.isNum(r)) return "transparent"; const a = Math.min(1, Math.abs(r)); return r >= 0 ? `rgba(79,200,220,${(a * 0.55).toFixed(2)})` : `rgba(238,122,79,${(a * 0.55).toFixed(2)})`; };
+    const col = r => { if (!U.isNum(r)) return "transparent"; const a = Math.min(1, Math.abs(r)); return r >= 0 ? `rgba(${ECO.RGB.river},${(a * 0.55).toFixed(2)})` : `rgba(${ECO.RGB.rust},${(a * 0.55).toFixed(2)})`; };
     const short = s => s.length > 16 ? s.slice(0, 15) + "…" : s;
     U.$("#an-p-corr").innerHTML = `<div class="tbl-wrap"><table class="tbl an-tbl an-heat"><thead><tr><th></th>${P.map(p => `<th title="${U.esc(p.name)}">${U.esc(short(p.name))}</th>`).join("")}</tr></thead><tbody>${P.map((p, i) => `<tr><th title="${U.esc(p.name)}">${U.esc(short(p.name))}</th>${P.map((q, j) => { const c = R.corr[i][j]; return `<td class="num" style="background:${i === j ? "var(--ink-2)" : col(c.r)}">${i === j ? "1" : U.isNum(c.r) ? c.r.toFixed(2) + stars(c.p) : "—"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
-      <div class="an-legend"><span><i style="background:rgba(79,200,220,.55)"></i>ارتباط موجب</span><span><i style="background:rgba(238,122,79,.55)"></i>ارتباط سالب</span><span>* معنوي عند 0.05 · ** عند 0.01 (معامل بيرسون، ثنائي الطرف)</span><span>عدد الأزواج n = ${R.corr[0][1] ? R.corr[0][1].n : "—"}</span></div>
+      <div class="an-legend"><span><i style="background:color-mix(in srgb, var(--river) 55%, transparent)"></i>ارتباط موجب</span><span><i style="background:color-mix(in srgb, var(--rust) 55%, transparent)"></i>ارتباط سالب</span><span>* معنوي عند 0.05 · ** عند 0.01 (معامل بيرسون، ثنائي الطرف)</span><span>عدد الأزواج n = ${R.corr[0][1] ? R.corr[0][1].n : "—"}</span></div>
       ${S.rows.length < 8 ? `<p class="notice warn pl-mini">عدد القياسات قليل (${S.rows.length})؛ الارتباط مع عيّنة صغيرة غير مستقر، فتعامل معه بحذر.</p>` : ""}`;
   }
 
@@ -372,9 +372,9 @@ ${corr.join("\n") || "لا توجد"}` }] }],
     const max = Math.max(...g.map(x => x.mean + (U.isNum(x.sd) ? x.sd : 0)));
     return {
       type: "bar",
-      data: { labels: g.map(x => x.l), datasets: [{ label: p.name, data: g.map(x => x.mean), sd: g.map(x => x.sd), letters: g.map(x => (p.letters ? p.letters[x.l] : "")), backgroundColor: light ? "#7cc4d1" : "rgba(79,200,220,.55)", borderColor: light ? "#2b8a9a" : "#4fc8dc", borderWidth: 1, borderRadius: 4, maxBarThickness: 64 }] },
+      data: { labels: g.map(x => x.l), datasets: [{ label: p.name, data: g.map(x => x.mean), sd: g.map(x => x.sd), letters: g.map(x => (p.letters ? p.letters[x.l] : "")), backgroundColor: light ? "#7cc4d1" : ECO.tint("river", 0.55), borderColor: light ? "#2b8a9a" : ECO.COL.river, borderWidth: 1, borderRadius: 4, maxBarThickness: 64 }] },
       options: {
-        plugins: { legend: { display: false }, ecoErr: { color: light ? "#22343b" : "#e4f1ed", size: light ? 14 : 13 }, tooltip: { callbacks: { label: c => `${nf(c.parsed.y)} ± ${nsd(g[c.dataIndex].sd, g[c.dataIndex].mean)} (n = ${g[c.dataIndex].n})` } } },
+        plugins: { legend: { display: false }, ecoErr: { color: light ? "#22343b" : ECO.COL.text, size: light ? 14 : 13 }, tooltip: { callbacks: { label: c => `${nf(c.parsed.y)} ± ${nsd(g[c.dataIndex].sd, g[c.dataIndex].mean)} (n = ${g[c.dataIndex].n})` } } },
         scales: { y: { beginAtZero: true, suggestedMax: max * 1.15, title: { display: true, text: p.name, color: light ? "#3c5259" : undefined }, ticks: light ? { color: "#3c5259" } : {}, grid: light ? { color: "#e4ecee" } : {} },
           x: { reverse: true, title: { display: true, text: S.cols[S.gA] || "", color: light ? "#3c5259" : undefined }, ticks: light ? { color: "#3c5259" } : {}, grid: { display: false } } }
       },

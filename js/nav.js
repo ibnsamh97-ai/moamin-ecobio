@@ -11,35 +11,35 @@
      الأقسام (n = رقم المرحلة في المسار، 0 = خارج المسار)
   ------------------------------------------------------------------ */
   const SECTIONS = [
-    { id: "live", n: 0, label: "صلاح الدين الحية", icon: "i-orbit", hue: "#ff8f6b",
+    { id: "live", n: 0, label: "صلاح الدين الحية", icon: "i-orbit", hue: "var(--h-live)",
       q: "شنو صاير بصلاح الدين هسه، وشلون تغيّرت؟",
       lead: "رحلة في أربع محطات ببيانات حقيقية: الريح والغبار والأقمار الصناعية الآن، وحرارة تكريت منذ 1940 وماء المحافظة منذ 1984، ومصادر التلوث التي تراها الأقمار، وطيران ثلاثي الأبعاد فوق دجلة يجمعها.",
-      tools: ["flyover", "wind", "sats", "stripes", "swipe", "waterloss", "flares"] },
-    { id: "observe", n: 1, label: "الرصد", icon: "i-sat", hue: "#4fc8dc",
+      tools: ["earth", "flyover", "wind", "sats", "stripes", "swipe", "waterloss", "flares"] },
+    { id: "observe", n: 1, label: "الرصد", icon: "i-sat", hue: "var(--h-observe)",
       q: "ما حالة الهواء والنهر الآن؟",
       lead: "قاعدة بيانات يومية لكل قضاء على دجلة مع توقّعات الذكاء الاصطناعي، وقراءات حية من الأقمار الصناعية لهواء صلاح الدين ونهر دجلة، وصور فضائية للنهر منذ عام 1984.",
-      tools: ["districts", "monitor", "space", "twin", "analysis"] },
-    { id: "analyze", n: 2, label: "التحليل", icon: "i-flask", hue: "#e6ae4f",
+      tools: ["districts", "monitor", "space", "twin", "analysis", "life"] },
+    { id: "analyze", n: 2, label: "التحليل", icon: "i-flask", hue: "var(--h-analyze)",
       q: "عندك عيّنة أو نتائج مختبر؟",
       lead: "ثبّت موقع العيّنة، واحسب مؤشرات جودتها، واقرأ صور الماء وشرائح الطحالب، وحلّل جداول نتائجك إحصائياً.",
       tools: ["samples", "water", "qc", "analyzer", "sources", "trend", "calc", "spectra", "palmer", "vision"] },
-    { id: "treat", n: 3, label: "المعالجة", icon: "i-leaf", hue: "#93dd8a",
+    { id: "treat", n: 3, label: "المعالجة", icon: "i-leaf", hue: "var(--h-treat)",
       q: "كيف تُزال هذه الملوثات؟",
       lead: "صمّم سلسلة معالجة لمياهك وتنبّأ بكفاءتها قبل أي تجربة، وتعرّف على آليات المعالجة الحيوية والنباتية بنماذج ثلاثية الأبعاد.",
       tools: ["exp", "sorb", "plant", "river", "micro", "molecules"] },
-    { id: "labs", n: 0, label: "المختبر", icon: "i-lab", hue: "#b493ff",
+    { id: "labs", n: 0, label: "المختبر", icon: "i-lab", hue: "var(--h-labs)",
       q: "جرّب التجربة العملية قبل أن تدخل المختبر",
       lead: "مختبر افتراضي ثلاثي الأبعاد لتجارب المعالجة والتلوث: اختبار الجرة، والامتزاز، وBOD₅، والعسرة، والعناصر الثقيلة في القصب. تختار الأداة بنفسك وتشاهد التفاعل، والنتائج من بحوث منشورة.",
       tools: ["lab", "challenge"] },
-    { id: "studies", n: 4, label: "البحث", icon: "i-book", hue: "#a5b6ff",
+    { id: "studies", n: 4, label: "البحث", icon: "i-book", hue: "var(--h-studies)",
       q: "ماذا دُرس قبلك، وماذا بقي؟",
       lead: "بحوث جامعة تكريت المنشورة على الخريطة، والمواقع والملوثات التي لم تُدرس بعد، وتقارير PDF جاهزة للعرض على المشرف.",
       tools: ["research", "scholar", "gaps", "reports"] },
-    { id: "help", n: 0, label: "الدليل", icon: "i-learn", hue: "#f0a6c8",
+    { id: "help", n: 0, label: "الدليل", icon: "i-learn", hue: "var(--h-help)",
       q: "كيف تستعمل المنصة في بحثك؟",
       lead: "درس لكل أداة بمنهجيتها ومراجعها وحدود دقتها، ومسارات جاهزة حسب نوع بحثك، وأسئلة يجيب عنها Gemini من دليل المنصة نفسه.",
       tools: ["learn", "faq", "assistant"] },
-    { id: "department", n: 0, label: "القسم", icon: "i-building", hue: "#c4d3cf",
+    { id: "department", n: 0, label: "القسم", icon: "i-building", hue: "var(--h-department)",
       q: "قسم علوم الحياة – جامعة تكريت",
       lead: "تجوّل في القسم ومختبراته وفي عمادة الكلية بثلاثة أبعاد، وتعرّف على أهداف المنصة ومنهجيتها وحدود دقتها.",
       tools: ["campus", "deanery", "about"] }
@@ -52,13 +52,21 @@
     { secs: ["observe"] }, { secs: ["analyze"] }, { secs: ["treat"] },
     { secs: ["labs"], direct: "lab", badge: "3D" },
     { secs: ["studies"] },
-    { secs: ["help", "department"], label: "المنصة", icon: "i-learn", hue: "#c4d3cf", q: "كيف تستعمل المنصة، ومن يقف وراءها؟" }
+    { secs: ["help", "department"], label: "المنصة", icon: "i-learn", hue: "var(--h-department)", q: "كيف تستعمل المنصة، ومن يقف وراءها؟" }
   ];
 
   /* ------------------------------------------------------------------
      الأدوات
   ------------------------------------------------------------------ */
   const TOOLS = {
+    earth: { label: "الأرض الآن", icon: "i-orbit", isNew: true,
+      desc: "كرة أرضية تلبس صور الأقمار يوماً بيوم: ألوان طبيعية وNO₂ وSO₂ وغبار وحرارة سطح ومطر ونبات وحرائق وليل، تقرأ منها قيمة أي نقطة، مع سلسلة 30 يوماً فوق دجلة وصور بدقة 30 م وأحداث طبيعية حية.",
+      need: "لا شيء، تتحدّث يومياً", get: "صورة اليوم لأي مكان، وقيمة الغاز أو الحرارة فيه، ورسم 30 يوماً وجدول CSV",
+      kw: "ارض كرة ارضية اقمار صناعية ناسا NASA GIBS worldview صورة اليوم NO2 SO2 غبار هباء AOD حرارة سطح LST مطر GPM NDVI نبات رطوبة تربة حرائق VIIRS MODIS TROPOMI Sentinel-5P HLS 30 متر EONET احداث طبيعية ليل" },
+    life: { label: "الحياة المسجّلة", icon: "i-leaf", isNew: true,
+      desc: "الأنواع التي رُصدت في صلاح الدين وحولها من قاعدة GBIF العالمية: صورة كل نوع واسمه العلمي وحالته في القائمة الحمراء، وأشهر ظهوره، وأماكن تسجيله على الخريطة.",
+      need: "لا شيء", get: "قائمة أنواع موثقة بالصور والأشهر والخريطة لبحثك في التنوع الحيوي",
+      kw: "تنوع حيوي احياء طيور حيوانات نباتات اسماك زواحف حشرات انواع GBIF iNaturalist eBird IUCN قائمة حمراء مهدد بالانقراض biodiversity species birds" },
     flyover: { label: "طيران فوق دجلة 3D", icon: "i-plane", isNew: true,
       desc: "رحلة ثلاثية الأبعاد فوق أرض صلاح الدين الحقيقية من بيجي إلى الثرثار: المصفى وشعلات الحقول وحرارة تكريت والماء المتراجع، كل محطة بأرقامها الحقيقية وروابط أدواتها.",
       need: "متصفح يدعم العرض ثلاثي الأبعاد (وإلا تظهر خريطة مسطحة)", get: "جولة تجمع أدوات صلاح الدين الحية في قصة واحدة",
@@ -224,6 +232,8 @@
 
   /* الخطوة التالية بعد كل أداة: [الأداة، لماذا] */
   const NEXT = {
+    earth: [["districts", "اقرأ السجل اليومي لكل قضاء على دجلة"], ["sats", "اعرف متى يمر القمر القادم فوق تكريت"]],
+    life: [["analyzer", "حلّل أعداد الأنواع بين المحطات إحصائياً"], ["gaps", "اعرف ما لم يُدرس بعد في المحافظة"]],
     flyover: [["wind", "الريح والغبار الآن"], ["sats", "الأقمار فوق راسك"]],
     flares: [["wind", "إلى أين تحمل الريح الدخان اليوم؟"], ["sources", "حدّد مصادر التلوث في عيّناتك بـ PCA"]],
     waterloss: [["swipe", "شاهد الثرثار 2025 بعينك"], ["twin", "احسب مساحة الماء سنة بسنة حتى اليوم"]],
@@ -355,18 +365,8 @@
 
   /* مراحل البحث الأربع في الرئيسية: بطاقة لكل مرحلة برسمها المتحرك */
   function stagesHTML() {
-    return PATH.map(s => `<li class="stg" style="--hue:${s.hue}">
-      <article class="stg-card">
-        <a class="stg-art" href="#${s.id}" tabindex="-1" aria-hidden="true">${art(s.id)}</a>
-        <div class="stg-body">
-          <span class="stg-n">المرحلة 0${s.n}</span>
-          <h3><a href="#${s.id}">${s.label}</a></h3>
-          <p class="stg-q">${esc(s.q)}</p>
-          <ul class="stg-tools">${s.tools.slice(0, 3).map(t => `<li><a href="#${t}">${ico(TOOLS[t].icon)}<span>${esc(TOOLS[t].label)}</span>${TOOLS[t].isNew ? `<i class="tag-new">جديد</i>` : ""}</a></li>`).join("")}</ul>
-          <a class="stg-all" href="#${s.id}"><span>${s.tools.length > 3 ? `كل أدوات ${s.label} (${s.tools.length})` : `ادخل قسم ${s.label}`}</span>${ico("i-chev")}</a>
-        </div>
-      </article>
-    </li>`).join("");
+    const row = s => `<section class="ix" style="--hue:${s.hue}"><h3><a href="#${s.id}">${s.label}</a></h3><p>${esc(s.q)}</p><ul>${s.tools.filter(t => has(t) && !TOOLS[t].hidden).map(t => `<li><a href="#${t}">${ico(TOOLS[t].icon)}<span>${esc(TOOLS[t].label)}</span></a></li>`).join("")}</ul></section>`;
+    return ["live", "observe", "analyze", "treat", "labs", "studies", "help", "department"].map(id => row(secById(id))).join("");
   }
 
   /* «كل الأدوات»: دليل التطبيق، مرتب على الأقسام، مع فلتر فوري */
@@ -471,6 +471,8 @@
       const lesson = !NO_LESSON.has(v) ? `<span class="c-acts"><button type="button" class="c-learn c-coach" data-coach="${v}">${ico("i-spark")}<span>علّمني خطوة بخطوة</span></button>${v !== "assistant" ? `<button type="button" class="c-learn" data-explain="${v}">${ico("i-chat")}<span>اشرح لي النتيجة</span></button>` : ""}<a class="c-learn" href="#learn&t=${v}">${ico("i-learn")}<span>دليل الأداة</span></a></span>` : "";
       cr.innerHTML = `<div class="crumbs-in"><ol class="crumb-trail"><li><a href="#home">الرئيسية</a></li><li><a class="c-sec" href="#${s.id}">${ico(s.icon)}${s.label}</a></li><li aria-current="page">${esc(TOOLS[v].label)}</li></ol>${lesson}${sibs}</div>`;
       view.insertBefore(cr, view.firstChild);
+      // على الهاتف: تبويب الأداة الحالية ظاهر في شريطها دون تحريك الصفحة
+      requestAnimationFrame(() => { const b = cr.querySelector(".sibs"), c = b && b.querySelector("[aria-current]"); if (c && b.scrollWidth > b.clientWidth) b.scrollLeft += c.getBoundingClientRect().left + c.offsetWidth / 2 - b.getBoundingClientRect().left - b.clientWidth / 2; });
     }
     const nx = (NEXT[v] || []).filter(([t]) => has(t));
     if (nx.length) {
@@ -545,7 +547,7 @@
   function buildIndex() {
     INDEX = Object.keys(TOOLS).filter(t => has(t) && !TOOLS[t].hidden).map(t => {
       const T = TOOLS[t], s = SEC_OF[t];
-      return { id: t, kind: "tool", label: T.label, icon: T.icon, sec: s ? s.label : "أداة عامة", hue: s ? s.hue : "#4fc8dc", desc: T.desc,
+      return { id: t, kind: "tool", label: T.label, icon: T.icon, sec: s ? s.label : "أداة عامة", hue: s ? s.hue : "var(--river)", desc: T.desc,
         L: norm(T.label), K: norm(T.kw + " " + (T.need || "") + " " + (T.get || "")), D: norm(T.desc), S: norm(s ? s.label : "") };
     }).concat(SECTIONS.map(s => ({ id: s.id, kind: "sec", label: "قسم " + s.label, icon: s.icon, sec: "قسم", hue: s.hue, desc: s.q,
       L: norm(s.label), K: "", D: norm(s.q + " " + s.lead), S: "" })));

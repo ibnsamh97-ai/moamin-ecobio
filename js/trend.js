@@ -329,15 +329,15 @@
     if (r.sen && isFinite(r.sen.slope)) ds.push({ label: "خط Sen", data: [{ x: t0, y: r.sen.intercept + r.sen.slope * t0 }, { x: t1, y: r.sen.intercept + r.sen.slope * t1 }], borderColor: ECO.COL.silt, borderDash: [6, 4], pointRadius: 0, borderWidth: 2, showLine: true });
     if (r.pt && r.pt.h) {
       const k = r.pt.loc, tc = (r.list[k - 1].t + r.list[k].t) / 2, ys = r.list.map(p => p.x), lo = Math.min(...ys), hi = Math.max(...ys);
-      ds.push({ label: "نقطة التغيّر (Pettitt)", data: [{ x: tc, y: lo }, { x: tc, y: hi }], borderColor: ECO.COL.crimson || "#ef5a64", borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5, showLine: true });
+      ds.push({ label: "نقطة التغيّر (Pettitt)", data: [{ x: tc, y: lo }, { x: tc, y: hi }], borderColor: ECO.COL.crimson || ECO.COL.crimson, borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5, showLine: true });
     }
     const xi = S.itsRes;
     if (xi && !xi.err && xi.name === r.name && !xi.anom) {
       const seg = (a2, b2) => [a2, b2].map(t => ({ x: t, y: xi.b[0] + xi.b[1] * (t - xi.t0) + (t >= xi.t0 ? xi.b[2] + xi.b[3] * (t - xi.t0) : 0) }));
       const tl = xi.ts[0], tr = xi.ts[xi.ts.length - 1], eps = 1e-6;
       ds.push({ label: "قبل الحدث", data: seg(tl, xi.t0 - eps), borderColor: ECO.COL.chloro, pointRadius: 0, borderWidth: 2.2, showLine: true });
-      ds.push({ label: "بعد الحدث", data: seg(xi.t0, tr), borderColor: ECO.COL.violet || "#b493ff", pointRadius: 0, borderWidth: 2.2, showLine: true });
-      const ys2 = r.list.map(p => p.x); ds.push({ label: xi.label, data: [{ x: xi.t0, y: Math.min(...ys2) }, { x: xi.t0, y: Math.max(...ys2) }], borderColor: "#e4f1ed", borderDash: [2, 4], pointRadius: 0, borderWidth: 1.2, showLine: true });
+      ds.push({ label: "بعد الحدث", data: seg(xi.t0, tr), borderColor: ECO.COL.violet || ECO.COL.violet, pointRadius: 0, borderWidth: 2.2, showLine: true });
+      const ys2 = r.list.map(p => p.x); ds.push({ label: xi.label, data: [{ x: xi.t0, y: Math.min(...ys2) }, { x: xi.t0, y: Math.max(...ys2) }], borderColor: ECO.COL.text, borderDash: [2, 4], pointRadius: 0, borderWidth: 1.2, showLine: true });
     }
     S.chart = new Chart(cv, { type: "scatter", data: { datasets: ds }, options: { responsive: true, maintainAspectRatio: false, animation: false,
       scales: { x: { type: "linear", ticks: { callback: v => (S.agg === "annual" ? String(Math.round(v)) : v.toFixed(1)) } }, y: { title: { display: !!r.unit, text: r.unit } } },

@@ -23,7 +23,7 @@
   const G2 = v => (!ok(v) ? "—" : Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(1) : String(Number(v.toPrecision(2))));
   const P = p => (!ok(p) ? "—" : p < 0.001 ? "< 0.001" : U.fmt(p, 3));
   const num = v => (v === "" || v == null ? NaN : TB.num(v));
-  const COLS = ["#4fc8dc", "#e6ae4f", "#93dd8a", "#b493ff"];
+  const COLS = [ECO.COL.river, ECO.COL.silt, ECO.COL.chloro, ECO.COL.violet];
   const R = 8.314; // J/mol·K
   const KEY = "sorb_v1";
 
@@ -282,7 +282,7 @@
   function drawCal() {
     const k = calFit(); const out = document.getElementById("sb-cal-out"); if (out) out.innerHTML = calOut(k);
     const pts = S.cal.rows.map(r => ({ x: num(r[0]), y: num(r[1]) })).filter(p => ok(p.x) && ok(p.y));
-    chart("sb-cal-chart", { type: "scatter", data: { datasets: [{ label: "المحاليل القياسية", data: pts, backgroundColor: "#e4f1ed", pointRadius: 5 }].concat(k ? [{ label: "الخط", type: "line", data: [{ x: 0, y: k.b }, { x: k.xmax, y: k.a * k.xmax + k.b }], borderColor: COLS[0], pointRadius: 0, borderWidth: 2 }] : []) },
+    chart("sb-cal-chart", { type: "scatter", data: { datasets: [{ label: "المحاليل القياسية", data: pts, backgroundColor: ECO.COL.text, pointRadius: 5 }].concat(k ? [{ label: "الخط", type: "line", data: [{ x: 0, y: k.b }, { x: k.xmax, y: k.a * k.xmax + k.b }], borderColor: COLS[0], pointRadius: 0, borderWidth: 2 }] : []) },
       options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "التركيز (mg/L)" } }, y: { title: { display: true, text: "الامتصاصية" } } } } });
   }
 
@@ -432,7 +432,7 @@
   }
   function drawPzc(res) {
     chart("sb-chart", { type: "scatter", data: { datasets: res.filter(m => m.has).map(m => ({ label: m.name, data: m.pts.filter(p => ok(p.d)).map(p => ({ x: p.L, y: p.d })), borderColor: COLS[m.mi % COLS.length], backgroundColor: COLS[m.mi % COLS.length], showLine: true, pointRadius: 5 })) },
-      options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { x: { type: "linear", title: { display: true, text: "pH الابتدائي" } }, y: { title: { display: true, text: "ΔpH" }, grid: { color: c => (c.tick && c.tick.value === 0 ? "rgba(228,241,237,.5)" : ECO.COL.grid) } } } } });
+      options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { x: { type: "linear", title: { display: true, text: "pH الابتدائي" } }, y: { title: { display: true, text: "ΔpH" }, grid: { color: c => (c.tick && c.tick.value === 0 ? ECO.tint("text", 0.5) : ECO.COL.grid) } } } } });
   }
 
   /* ---------- 4) النتائج والمقارنة ---------- */
@@ -510,7 +510,7 @@
   function drawRes() {
     const sm = summary();
     const own = sm.filter(s => s.qmax).map(s => ({ l: s.name, v: s.qmax.v, c: COLS[s.mi % COLS.length] }));
-    const lit = S.lit.filter(r => ok(num(r[1]))).map(r => ({ l: r[0] || "—", v: num(r[1]), c: "rgba(228,241,237,.35)" }));
+    const lit = S.lit.filter(r => ok(num(r[1]))).map(r => ({ l: r[0] || "—", v: num(r[1]), c: ECO.tint("text", 0.35) }));
     const all = own.concat(lit);
     if (!all.length) return;
     chart("sb-lit-chart", { type: "bar", data: { labels: all.map(x => x.l), datasets: [{ label: "qmax (mg/g)", data: all.map(x => x.v), backgroundColor: all.map(x => x.c), borderRadius: 5 }] },

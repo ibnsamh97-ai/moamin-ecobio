@@ -11,7 +11,7 @@
   const esc = s => U.esc(s == null ? "" : String(s));
   const ico = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const ok = v => typeof v === "number" && isFinite(v);
-  const COLS = ["#4fc8dc", "#e6ae4f", "#93dd8a"];
+  const COLS = [ECO.COL.river, ECO.COL.silt, ECO.COL.chloro];
   const KEY = "spectra_v1";
 
   /* جداول مرجعية: FTIR (Socrates 2001؛ Pavia et al. 2015)، XRD لأشعة Cu Kα (قاعدة RRUFF)، UV-Vis (Standard Methods) */

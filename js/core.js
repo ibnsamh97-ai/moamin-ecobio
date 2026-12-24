@@ -62,8 +62,8 @@
   };
 
   /* الألوان الدلالية بقيم ثابتة (للرسوم والـ WebGL) */
-  ECO.TONES = { good: "#93dd8a", fair: "#e8d35a", warn: "#e6ae4f", bad: "#ee7a4f", severe: "#ef5a64", hazard: "#b493ff", none: "#5f7d77", info: "#4fc8dc" };
-  ECO.COL = { river: "#4fc8dc", chloro: "#93dd8a", silt: "#e6ae4f", rust: "#ee7a4f", crimson: "#ef5a64", violet: "#b493ff", muted: "#8eaea7", faint: "#5f7d77", text: "#e4f1ed", grid: "rgba(150,214,204,0.08)" };
+  ECO.TONES = { good: ECO.COL.chloro, fair: ECO.COL.olive, warn: ECO.COL.silt, bad: ECO.COL.rust, severe: ECO.COL.crimson, hazard: ECO.COL.violet, none: ECO.COL.faint, info: ECO.COL.river };
+  /* ألوان الرسوم ECO.COL وECO.TONES من نظام الهوية في js/config.js */
 
   U.aqiBand = v => ECO.AQI_BANDS.find(b => v <= b.max) || ECO.AQI_BANDS[ECO.AQI_BANDS.length - 1];
   /* نص AQI للعرض: المقياس الأمريكي ينتهي عند 500، فما فوقه يُكتب «500+» */
@@ -103,7 +103,7 @@
     const col = ECO.TONES[tone] || ECO.COL.river;
     const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => { const a = Math.PI + t * Math.PI; const [ax, ay] = [cx + (R + 12) * Math.cos(a), cy + (R + 12) * Math.sin(a)]; return `<text x="${ax}" y="${ay}" fill="${ECO.COL.faint}" font-size="9" font-family="IBM Plex Mono, monospace" text-anchor="middle" dominant-baseline="middle">${Math.round(t * max)}</text>`; }).join("");
     return `<svg viewBox="0 0 220 132" role="img" aria-label="${U.esc(label || "")} ${U.isNum(value) ? Math.round(value) : ""}">
-      <path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${xe} ${ye}" fill="none" stroke="rgba(150,214,204,0.12)" stroke-width="14" stroke-linecap="round"/>
+      <path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${xe} ${ye}" fill="none" stroke="${ECO.COL.grid}" stroke-width="14" stroke-linecap="round"/>
       ${v > 0.001 ? `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${col}66)"/>` : ""}
       ${ticks}
       <text x="${cx}" y="${cy - 14}" fill="${ECO.COL.text}" font-size="38" font-weight="700" font-family="IBM Plex Mono, monospace" text-anchor="middle">${big != null ? big : U.isNum(value) ? Math.round(value) : "—"}</text>
@@ -134,7 +134,7 @@
     Chart.defaults.color = ECO.COL.muted;
     Chart.defaults.borderColor = ECO.COL.grid;
     Chart.defaults.locale = "en-US"; // أرقام لاتينية في الرسوم مثل بقية المنصة
-    Chart.defaults.font.family = '"IBM Plex Sans Arabic", "Readex Pro", Tahoma, sans-serif';
+    Chart.defaults.font.family = '"IBM Plex Sans Arabic", Tahoma, sans-serif';
     Chart.defaults.font.size = 11;
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.animation.duration = U.reduced ? 0 : 600;
@@ -142,8 +142,11 @@
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
     Chart.defaults.plugins.legend.labels.boxHeight = 10;
     Chart.defaults.plugins.tooltip.rtl = true;
-    Chart.defaults.plugins.tooltip.backgroundColor = "rgba(10,28,34,0.95)";
-    Chart.defaults.plugins.tooltip.borderColor = "rgba(150,214,204,0.25)";
+    Chart.defaults.plugins.tooltip.backgroundColor = "rgba(10,23,64,0.96)";
+    Chart.defaults.plugins.tooltip.titleColor = "#eaf0ff";
+    Chart.defaults.plugins.tooltip.bodyColor = "#cdd8f3";
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.borderColor = "rgba(158,182,246,0.3)";
     Chart.defaults.plugins.tooltip.borderWidth = 1;
     Chart.defaults.plugins.tooltip.titleFont = { family: '"IBM Plex Mono", monospace', size: 11 };
     Chart.defaults.elements.point.radius = 0;
@@ -579,6 +582,18 @@
   /* الملف التعريفي (اسم المختبر والطالب والمشرف) قابل للتعديل من صفحة التقارير */
   ECO.profile = () => Object.assign({}, ECO.PROJECT, U.store.get("profile", {}));
 
+
+  /* آخر قراءات الهواء: يقرأها المساعد والتقارير والتحقق الأرضي */
+  ECO.bus.on("current", cur => { ECO._lastCurrent = cur; });
+
+  /* المظهر الفاتح أو الداكن: ألوان الرسوم والمشاهد تُحسب مرة عند التحميل، لذلك نعيد فتح الصفحة نفسها */
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("#theme-btn, [data-theme-toggle]")) return;
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    U.store.set("theme", next); document.documentElement.dataset.theme = next;
+    try { sessionStorage.setItem("ecobio:y", String(Math.round(window.scrollY))); } catch (x) { /* */ }
+    location.reload();
+  });
 
   /* حالة البيانات في الشريط العلوي */
   ECO.bus.on("mode", mode => {

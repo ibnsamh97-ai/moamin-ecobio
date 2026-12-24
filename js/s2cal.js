@@ -154,7 +154,7 @@
       const xs = best.x, lo = best.xmin, hi = best.xmax, line = Array.from({ length: 40 }, (_, i) => { const v = lo + (hi - lo) * i / 39; return { x: v, y: best.f(v) }; });
       chartC = U.chart(U.$("#spc-c"), { type: "scatter", data: { datasets: [
         { label: "العيّنات", data: xs.map((v, i) => ({ x: v, y: best.y[i] })), backgroundColor: "#e6ae4fcc", pointRadius: 5 },
-        { label: "المعادلة", type: "line", data: line, borderColor: "#4fc8dc", borderWidth: 2, pointRadius: 0 }
+        { label: "المعادلة", type: "line", data: line, borderColor: ECO.COL.river, borderWidth: 2, pointRadius: 0 }
       ] }, options: { scales: { x: { type: "linear", title: { display: true, text: best.label } }, y: { title: { display: true, text: S.label } } }, plugins: { legend: { position: "bottom" } } } });
     }
     const ap = U.$("#spc-apply"); if (ap) ap.onclick = () => applySeries(best);
@@ -172,7 +172,7 @@
     const est = w.map(p => { const x = xOf(p, m.k); return { date: p.date, x, y: U.isNum(x) && x >= m.xmin && x <= m.xmax ? m.f(x) : null }; });
     const n = est.filter(e => e.y != null).length;
     box.innerHTML = `<p class="spc-sum">قُدّرت ${n} من ${w.length} صورة ماء للنقطة ${ser.lat.toFixed(4)}, ${ser.lon.toFixed(4)}؛ ${w.length - n ? `${w.length - n} صورة خارج مدى المعايرة تُركت فارغة بدل الاستقراء.` : "كل الصور ضمن مدى المعايرة."}</p><div class="chart-box sm"><canvas id="spc-ac"></canvas></div>`;
-    U.chart(U.$("#spc-ac"), { type: "line", data: { labels: est.map(e => e.date), datasets: [{ label: "تقدير " + S.label, data: est.map(e => e.y), borderColor: "#e6ae4f", pointRadius: 3, spanGaps: false }] }, options: { plugins: { legend: { position: "bottom" } }, scales: { x: { ticks: { maxTicksLimit: 6, maxRotation: 0 } } } } });
+    U.chart(U.$("#spc-ac"), { type: "line", data: { labels: est.map(e => e.date), datasets: [{ label: "تقدير " + S.label, data: est.map(e => e.y), borderColor: ECO.COL.silt, pointRadius: 3, spanGaps: false }] }, options: { plugins: { legend: { position: "bottom" } }, scales: { x: { ticks: { maxTicksLimit: 6, maxRotation: 0 } } } } });
   }
 
   function renderIn() {

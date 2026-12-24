@@ -20,7 +20,7 @@
     S.map.attributionControl.setPrefix(false);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri" }).addTo(S.map);
     U.labelLayers().addTo(S.map);
-    L.polyline(ECO.TIGRIS, { color: "#4fc8dc", weight: 2, opacity: 0.8 }).addTo(S.map);
+    L.polyline(ECO.TIGRIS, { color: ECO.COLD.river, weight: 2, opacity: 0.8 }).addTo(S.map);
     ECO.RESEARCH.filter(r => r.lat != null).forEach(r => {
       const m = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: "rs-pin" + (r.supervisor ? " sup" : ""), html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(S.map);
       m.bindTooltip(r.place, { className: "eco-tip" }); m.on("click", () => select(r.id)); S.markers[r.id] = m;
@@ -91,7 +91,7 @@
       return;
     }
     const row = t.rows[rowIdx];
-    U.chart(cv, { type: "line", data: { labels: t.cols, datasets: [{ label: row[0], data: row.slice(1), borderColor: ECO.COL.silt, backgroundColor: "rgba(230,174,79,0.15)", fill: true, pointRadius: 4, pointBackgroundColor: ECO.COL.silt, tension: 0.25 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false }, title: { display: true, text: "من المصفى (م1) ← إلى النهر (م5)" } } } } });
+    U.chart(cv, { type: "line", data: { labels: t.cols, datasets: [{ label: row[0], data: row.slice(1), borderColor: ECO.COL.silt, backgroundColor: ECO.tint("silt", 0.15), fill: true, pointRadius: 4, pointBackgroundColor: ECO.COL.silt, tension: 0.25 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false }, title: { display: true, text: "من المصفى (م1) ← إلى النهر (م5)" } } } } });
   }
 
   function act(r, a) {
@@ -127,16 +127,21 @@
   function homeFeature() {
     const r = ECO.RESEARCH.find(x => x.supervisor); const box = U.$("#home-study"); if (!r || !box) return;
     const bod = r.ranges.find(x => x.k === "bod"), po4 = r.ranges.find(x => x.k === "po4"), bact = r.tables[0];
-    box.innerHTML = `<div class="fs-in">
-      <div class="fs-copy"><p class="kicker">من بحوث القسم</p><h2>بكتيريا نهر دجلة في مدينة تكريت</h2>
-        <p>دراسة فصلية لخمس محطات على نهر دجلة داخل مدينة تكريت (2022–2023) بإشراف ${U.esc(ECO.PROJECT.supervisor)}، رصدت المتغيرات الفيزيوكيميائية وعزلت أنواعاً بكتيرية منها الإشريكية القولونية والسالمونيلا.</p>
-        <a class="btn btn-primary" href="#research" data-rs="${r.id}"><svg><use href="#i-book"/></svg>اعرض البحث والجداول</a></div>
-      <div class="fs-nums">
-        <div class="tile3d"><span>BOD₅</span><b dir="ltr">${bod.min}–${bod.max}</b><small>mg/L · الحد 5</small></div>
-        <div class="tile3d"><span>الفوسفات</span><b dir="ltr">${U.fmt(po4.min, 2)}–${U.fmt(po4.max, 2)}</b><small>mg/L</small></div>
-        <div class="tile3d"><span>أعلى عدد بكتيري</span><b dir="ltr">${Math.max(...bact.rows.map(x => Math.max(...x.slice(1))))}</b><small>${bact.unit}</small></div>
-        <div class="tile3d"><span>أنواع معزولة</span><b>${r.species.length}</b><small>نوعاً بكتيرياً</small></div>
-      </div></div>`;
+    // مدى كل متغير مقابل حدّه: BOD بحدّ 5 كما في بطاقة البحث
+    const X = v => 600 - v / 18 * 560, S = ["صيف", "خريف", "شتاء", "ربيع"], avg = S.map((_, i) => bact.rows.reduce((t, x) => t + x[i + 1], 0) / bact.rows.length);
+    box.innerHTML = `<div class="st-in">
+      <div class="st-copy"><h2>من بحوث القسم: بكتيريا دجلة في تكريت</h2>
+        <p>خمس محطات على النهر داخل المدينة خلال أربعة فصول (2022–2023)، بإشراف ${U.esc(ECO.PROJECT.supervisor)}. تجاوز الطلب الحيوي على الأوكسجين حدّ 5 mg/L في كل القراءات، وعُزلت ${r.species.length} أنواع بكتيرية منها <bdi dir="ltr"><i>E. coli</i></bdi> والسالمونيلا.</p>
+        <a class="btn btn-primary" href="#research" data-rs="${r.id}"><svg aria-hidden="true"><use href="#i-book"/></svg>اعرض البحث والجداول</a></div>
+      <figure class="st-chart"><svg viewBox="0 0 640 330" role="img" aria-label="مدى BOD₅ من ${bod.min} إلى ${bod.max} mg/L مقابل حد 5، ومتوسط العدد الكلي للبكتيريا في كل فصل">
+        <text x="640" y="20" text-anchor="start" direction="rtl" class="sv">BOD₅ في كل المحطات والفصول</text>
+        <line x1="${X(18)}" y1="72" x2="${X(0)}" y2="72" stroke="var(--line-2)" stroke-width="2"/>
+        <rect x="${X(bod.max)}" y="60" width="${X(bod.min) - X(bod.max)}" height="24" fill="var(--lustre)"/>
+        <line x1="${X(5)}" y1="50" x2="${X(5)}" y2="94" stroke="var(--rust)" stroke-width="3"/><text x="${X(5)}" y="116" text-anchor="middle" class="sl">الحد 5</text>
+        <text x="${X(bod.min)}" y="116" text-anchor="middle">${bod.min}</text><text x="${X(bod.max)}" y="116" text-anchor="middle">${bod.max} mg/L</text><text x="${X(0)}" y="116" text-anchor="middle">0</text>
+        <text x="640" y="176" text-anchor="start" direction="rtl" class="sv">العدد الكلي للبكتيريا، متوسط المحطات الخمس</text>
+        ${avg.map((v, i) => `<text x="640" y="${212 + i * 32}" text-anchor="start" direction="rtl">${S[i]}</text><rect x="${560 - v / 240 * 500}" y="${198 + i * 32}" width="${v / 240 * 500}" height="19" fill="var(--river)" fill-opacity="${i ? .55 : 1}"/><text x="${550 - v / 240 * 500}" y="${213 + i * 32}" text-anchor="end" direction="ltr">${Math.round(v)}</text>`).join("")}
+      </svg><figcaption>العدد بـ ${U.esc(bact.unit)}. المتوسطات محسوبة من جدول البحث المنشور.</figcaption></figure></div>`;
   }
 
   ECO.researchReport = report;

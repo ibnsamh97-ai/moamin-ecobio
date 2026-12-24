@@ -1,5 +1,5 @@
 /* =====================================================================
-   EcoBio AI — التشغيل: شاشة الترحيب (3 ثوانٍ)، التنقل، أول تحميل للبيانات
+   EcoBio AI — التشغيل: شاشة البداية (ثانية ونصف)، التنقل، أول تحميل للبيانات
    ===================================================================== */
 (function () {
   "use strict";
@@ -11,17 +11,15 @@
     const hash = (location.hash || "#home").slice(1).split("=")[0];
     let seen = false; try { seen = sessionStorage.getItem("ecobio:splashed") === "1"; sessionStorage.setItem("ecobio:splashed", "1"); } catch (e) { /* التخزين غير متاح */ }
     if (seen || (hash && hash !== "home")) { el.remove(); return; }
-    const steps = ["الاتصال بالأقمار الصناعية…", "جلب بيانات Copernicus CAMS…", "تهيئة نموذج التعلم الآلي…", "تجهيز المشاهد ثلاثية الأبعاد…"];
-    let i = 0; msg.textContent = steps[0];
-    const iv = setInterval(() => { i = Math.min(i + 1, steps.length - 1); msg.textContent = steps[i]; }, 460);
-    setTimeout(() => { clearInterval(iv); el.classList.add("done"); setTimeout(() => el.remove(), 700); }, 1900);
+    msg.textContent = "جارٍ التحميل";
+    setTimeout(() => { el.classList.add("done"); setTimeout(() => el.remove(), 700); }, U.reduced ? 500 : 1500);
   }
 
   function about() {
     const P = ECO.profile();
     U.$("#ab-title").textContent = P.titleAr;
     U.$("#ab-kv").innerHTML = [["اسم الطالب", P.student], ["المشرف", P.supervisor], ["الجامعة", P.university], ["الكلية", P.college], ["القسم", P.department], ["التخصص", P.specialty], ["العام الدراسي", P.year]]
-      .map(([k, v]) => `<dt>${k}</dt><dd>${U.esc(v)}</dd>`).join("");
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${U.esc(v)}</dd></div>`).join("");
     U.$("#foot-l").textContent = `${P.name} · ${P.department} · ${P.college} · ${P.university} · ${P.year}`;
   }
 

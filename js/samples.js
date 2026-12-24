@@ -54,7 +54,7 @@
     U.$("#smp-date").value = yesterday(); U.$("#smp-date").max = U.isoDate(new Date());
     U.$("#smp-date").onchange = () => setBase("gibs");
     setBase(S.baseId);
-    L.polyline(ECO.TIGRIS, { color: "#4fc8dc", weight: 2, opacity: 0.55, dashArray: "6 6" }).addTo(S.map);
+    L.polyline(ECO.TIGRIS, { color: ECO.COLD.river, weight: 2, opacity: 0.55, dashArray: "6 6" }).addTo(S.map);
     S.layer = L.layerGroup().addTo(S.map);
     S.rsLayer = L.layerGroup().addTo(S.map);
     S.stLayer = L.layerGroup();
@@ -62,7 +62,7 @@
       L.marker([r.lat, r.lon], { icon: rsIcon(r) }).addTo(S.rsLayer)
         .bindPopup(`<div class="pop"><span class="chip ${r.supervisor ? "tone-good" : "tone-info"}">${r.supervisor ? "بحث المشرفة" : "بحث جامعة تكريت"} · ${r.year}</span><b>${U.esc(r.place)}</b><p>${U.esc(r.title)}</p><small>${U.esc(r.coordNote)}</small><div class="pop-act"><a class="btn btn-sm" href="#research" data-rs="${r.id}">التفاصيل والجداول</a></div></div>`, { className: "eco-pop", maxWidth: 300 });
     });
-    ECO.STATIONS.forEach(s => L.circleMarker([s.lat, s.lon], { radius: 6, color: "#e6ae4f", weight: 2, fillOpacity: 0.3 }).bindTooltip("محطة رصد هواء: " + s.name, { className: "eco-tip" }).addTo(S.stLayer));
+    ECO.STATIONS.forEach(s => L.circleMarker([s.lat, s.lon], { radius: 6, color: ECO.COLD.silt, weight: 2, fillOpacity: 0.3 }).bindTooltip("محطة رصد هواء: " + s.name, { className: "eco-tip" }).addTo(S.stLayer));
     U.$("#smp-show-rs").onchange = e => (e.target.checked ? S.rsLayer.addTo(S.map) : S.map.removeLayer(S.rsLayer));
     U.$("#smp-show-st").onchange = e => (e.target.checked ? S.stLayer.addTo(S.map) : S.map.removeLayer(S.stLayer));
 

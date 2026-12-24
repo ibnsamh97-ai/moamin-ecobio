@@ -15,13 +15,13 @@
 
   /* ما يقيسه كل قمر وأين تستعمله المنصة */
   const INFO = [
-    { re: /^SENTINEL-2/, col: "#93dd8a", what: "ألوان الأرض والماء بدقة 10 م كل بضعة أيام", tool: ["space", "دجلة من الفضاء: العكورة والطحالب"], day: true },
-    { re: /^LANDSAT/, col: "#4fc8dc", what: "ألوان الأرض وحرارة سطحها بدقة 30 م، أرشيف منذ 1984", tool: ["swipe", "قبل وبعد من الفضاء"], day: true },
-    { re: /^SENTINEL-5P/, col: "#e6ae4f", what: "غازات التلوث: NO₂ وSO₂ وCO والأوزون، مرة يومياً", tool: ["districts", "NO₂ اليومي في قاعدة الأقضية"], day: true },
-    { re: /^(AQUA|TERRA)/, col: "#ff8f6b", what: "جهاز MODIS: الحرائق وشعلات الغاز والغبار، مرتين يومياً", tool: ["flares", "مصادر التلوث من الفضاء"], day: true },
-    { re: /^SENTINEL-3/, col: "#b493ff", what: "لون المياه وحرارة سطح الأرض بدقة 300 م يومياً", tool: null, day: true }
+    { re: /^SENTINEL-2/, col: ECO.COL.chloro, what: "ألوان الأرض والماء بدقة 10 م كل بضعة أيام", tool: ["space", "دجلة من الفضاء: العكورة والطحالب"], day: true },
+    { re: /^LANDSAT/, col: ECO.COL.river, what: "ألوان الأرض وحرارة سطحها بدقة 30 م، أرشيف منذ 1984", tool: ["swipe", "قبل وبعد من الفضاء"], day: true },
+    { re: /^SENTINEL-5P/, col: ECO.COL.silt, what: "غازات التلوث: NO₂ وSO₂ وCO والأوزون، مرة يومياً", tool: ["districts", "NO₂ اليومي في قاعدة الأقضية"], day: true },
+    { re: /^(AQUA|TERRA)/, col: ECO.COL.rust, what: "جهاز MODIS: الحرائق وشعلات الغاز والغبار، مرتين يومياً", tool: ["flares", "مصادر التلوث من الفضاء"], day: true },
+    { re: /^SENTINEL-3/, col: ECO.COL.violet, what: "لون المياه وحرارة سطح الأرض بدقة 300 م يومياً", tool: null, day: true }
   ];
-  const infoOf = n => INFO.find(i => i.re.test(n)) || { col: "#e4f1ed", what: "", tool: null, day: true };
+  const infoOf = n => INFO.find(i => i.re.test(n)) || { col: ECO.COL.text, what: "", tool: null, day: true };
   const nice = n => n.replace(/^SENTINEL-/, "Sentinel-").replace(/^LANDSAT /, "Landsat ").replace(/^AQUA/, "Aqua").replace(/^TERRA/, "Terra");
 
   const S = { data: null, sats: [], map: null, marks: [], track: null, foot: null, sel: 0, tick: 0, passes: null };
@@ -158,7 +158,7 @@
       </details>`;
     const map = S.map = window.L.map("st-map", { minZoom: 1, maxZoom: 7, worldCopyJump: true }).setView([22, 44], innerWidth < 640 ? 1 : 2);
     window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 7, attribution: "© OpenStreetMap © CARTO" }).addTo(map);
-    window.L.circleMarker([TIK.lat, TIK.lon], { radius: 5, color: "#ff8f6b", weight: 2, fillColor: "#fff", fillOpacity: 1 }).bindTooltip("تكريت", { permanent: true, direction: "left", className: "st-lab st-home" }).addTo(map);
+    window.L.circleMarker([TIK.lat, TIK.lon], { radius: 5, color: ECO.COLD.rust, weight: 2, fillColor: "#fff", fillOpacity: 1 }).bindTooltip("تكريت", { permanent: true, direction: "left", className: "st-lab st-home" }).addTo(map);
     box.addEventListener("click", e => { const c = e.target.closest(".st-card"); if (c && !e.target.closest("a")) select(+c.dataset.i); });
     box.addEventListener("keydown", e => { const c = e.target.closest(".st-card"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(+c.dataset.i); } });
     cards(); select(S.sats.findIndex(s => /SENTINEL-2/.test(s.name)) >= 0 ? S.sats.findIndex(s => /SENTINEL-2/.test(s.name)) : 0);

@@ -2,7 +2,7 @@
   "appId": "com.moamin.ecobio",
   "appName": "EcoBio AI",
   "webDir": "www",
-  "backgroundColor": "#051116",
+  "backgroundColor": "#0a1740",
   "android": {
     "allowMixedContent": false,
     "captureInput": true,
@@ -10,19 +10,19 @@
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#051116"
+    "backgroundColor": "#0a1740"
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#051116",
+      "backgroundColor": "#0a1740",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#051116",
+      "backgroundColor": "#0a1740",
       "overlaysWebView": false
     },
     "LocalNotifications": {

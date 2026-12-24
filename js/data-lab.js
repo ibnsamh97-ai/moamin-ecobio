@@ -87,10 +87,10 @@ ECO.LAB_DATA = {
     },
     m: 0.5, V: 50, dryT: 70, dryH: 48, acid: "HNO₃ : HClO₄ (2:1)", aas: "Spectrolab AA202",
     metals: [
-      { key: "Pb", name: "الرصاص", nm: 283.3, color: "#b493ff" },
-      { key: "Cu", name: "النحاس", nm: 324.8, color: "#e6ae4f" },
-      { key: "Cd", name: "الكادميوم", nm: 228.8, color: "#ef5a64" },
-      { key: "Ni", name: "النيكل", nm: 232.0, color: "#4fc8dc" }
+      { key: "Pb", name: "الرصاص", nm: 283.3, color: ECO.COL.violet },
+      { key: "Cu", name: "النحاس", nm: 324.8, color: ECO.COL.silt },
+      { key: "Cd", name: "الكادميوم", nm: 228.8, color: ECO.COL.crimson },
+      { key: "Ni", name: "النيكل", nm: 232.0, color: ECO.COL.river }
     ],
     parts: [{ key: "root", name: "الجذور" }, { key: "stem", name: "السيقان" }, { key: "leaf", name: "الأوراق" }],
     // التراكيز (ppm وزن جاف) للمحطات 1–5
