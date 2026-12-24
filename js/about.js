@@ -53,7 +53,7 @@
     { id: "s2", n: "Sentinel-2 وLandsat", w: "نطاقات الطيف بدقة 10 و30 م منذ 1984", t: ["space", "twin", "swipe", "districts"], u: "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a", via: "Microsoft Planetary Computer" },
     { id: "cams", n: "Copernicus CAMS", w: "الجسيمات والغازات والغبار كل ساعة", t: ["monitor", "wind", "districts", "analysis"], u: `https://air-quality-api.open-meteo.com/v1/air-quality?${om}&current=pm2_5`, via: "Open-Meteo" },
     { id: "ecmwf", n: "ECMWF", w: "الريح والحرارة، والأرشيف منذ 1940", t: ["wind", "stripes", "districts"], u: `https://api.open-meteo.com/v1/forecast?${om}&current=temperature_2m`, via: "Open-Meteo" },
-    { id: "glofas", n: "GloFAS", w: "تصريف دجلة بالمتر المكعب في الثانية", t: ["twin", "districts", "trend"], u: `https://flood-api.open-meteo.com/v1/flood?${om}&daily=river_discharge&forecast_days=1`, via: "Open-Meteo" },
+    { id: "glofas", n: "GloFAS", w: "تصريف دجلة بالمتر المكعب في الثانية", t: ["twin", "districts", "trend"], u: `https://flood-api.open-meteo.com/v1/flood?latitude=34.575&longitude=43.675&daily=river_discharge&forecast_days=1`, via: "Open-Meteo" },
     { id: "tle", n: "CelesTrak", w: "مدارات الأقمار، نسخة كل يوم", t: ["sats", "earth"], file: "tle.json", key: "fetched" },
     { id: "modis", n: "NASA MODIS", w: "الحرائق وشعلات الغاز", t: ["flares", "districts"], file: "flares.json", key: "generated" },
     { id: "eonet", n: "NASA EONET", w: "العواصف والبراكين والحرائق الجارية", t: ["earth"], u: "https://eonet.gsfc.nasa.gov/api/v3/categories" },

@@ -9,12 +9,17 @@
   const ECO = window.ECO, U = ECO.util, L = ECO.live, view = document.getElementById("view-life"); if (!view) return;
   const { ico, esc } = L, $ = s => view.querySelector(s), API = "https://api.gbif.org/v1", BOX = [42.5, 33.6, 44.8, 35.8];
   const POLY = `POLYGON((${BOX[0]} ${BOX[1]},${BOX[2]} ${BOX[1]},${BOX[2]} ${BOX[3]},${BOX[0]} ${BOX[3]},${BOX[0]} ${BOX[1]}))`;
-  const CLS = { Aves: "طيور", Mammalia: "ثدييات", Squamata: "سحالٍ وأفاعٍ", Reptilia: "زواحف", Testudines: "سلاحف", Insecta: "حشرات", Magnoliopsida: "نباتات ثنائية الفلقة", Liliopsida: "نباتات أحادية الفلقة", Arachnida: "عنكبيات", Amphibia: "برمائيات", Actinopterygii: "أسماك", Teleostei: "أسماك", Gastropoda: "قواقع", Bivalvia: "محار", Agaricomycetes: "فطريات", Malacostraca: "قشريات", Pinopsida: "صنوبريات", Polypodiopsida: "سرخسيات" };
+  const CLS = { Aves: "طيور", Mammalia: "ثدييات", Squamata: "سحالٍ وأفاعٍ", Reptilia: "زواحف", Testudines: "سلاحف", Insecta: "حشرات", Magnoliopsida: "نباتات ثنائية الفلقة", Liliopsida: "نباتات أحادية الفلقة", Arachnida: "عنكبيات", Amphibia: "برمائيات", Actinopterygii: "أسماك", Teleostei: "أسماك", Gastropoda: "قواقع", Bivalvia: "محار", Agaricomycetes: "فطريات", Malacostraca: "قشريات", Pinopsida: "صنوبريات", Polypodiopsida: "سرخسيات", Trematoda: "ديدان مثقوبة", Glomeromycetes: "فطريات جذرية", Lecanoromycetes: "أشنات", Cestoda: "ديدان شريطية", Nematoda: "ديدان خيطية", Bryopsida: "حزازيات" };
   const IUCN = { LC: ["غير مهدد", "ok"], NT: ["قريب من التهديد", "warn"], VU: ["مهدد: معرّض للخطر", "warn"], EN: ["مهدد بالانقراض", "bad"], CR: ["مهدد بشدة", "bad"], DD: ["بيانات ناقصة", "none"] };
   const MON = ["ك2", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "ت1", "ت2", "ك1"];
+  // الصور من iNaturalist وحدها: حقلية، وبحجم صغير يناسب الهاتف، وبرخصة واضحة
+  const INAT = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
   const S = { cls: "", sp: null, map: null, lay: null, tok: 0 };
   const cache = new Map();
-  const get = (path, p = {}) => { const q = new URLSearchParams(p), u = `${API}${path}?${q}`; if (!cache.has(u)) { const x = fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); x.catch(() => cache.delete(u)); cache.set(u, x); } return cache.get(u); };
+  /* أربعة طلبات معاً على الأكثر، ومحاولة ثانية بعد مهلة: GBIF يرفض الطلبات الكثيرة دفعة واحدة */
+  const Q = []; let busy = 0;
+  const pump = () => { while (busy < 4 && Q.length) { busy++; const [u, ok, no] = Q.shift(); const go = left => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { if (left) return new Promise(w => setTimeout(w, 1200)).then(() => go(left - 1)); throw e; }); go(2).then(ok, no).finally(() => { busy--; pump(); }); } };
+  const get = (path, p = {}) => { const q = new URLSearchParams(p), u = `${API}${path}?${q}`; if (!cache.has(u)) { const x = new Promise((ok, no) => { Q.push([u, ok, no]); pump(); }); x.catch(() => cache.delete(u)); cache.set(u, x); } return cache.get(u); };
   const occ = p => get("/occurrence/search", Object.assign({ geometry: POLY, limit: 0 }, p));
   const facet = (j, f) => ((j.facets || []).find(x => x.field === f) || { counts: [] }).counts;
 
@@ -27,13 +32,13 @@
     $("#lf-cls").innerHTML = [{ name: "الكل", keys: [""], n: j.count }, ...Object.values(seen)].map((c, i) => `<button type="button" data-c="${c.keys.join(",")}" aria-pressed="${!i}">${esc(c.name)}<small>${U.fmt(c.n, 0)}</small></button>`).join("");
   }
   async function list() {
-    const tok = ++S.tok, box = $("#lf-grid"), p = { mediaType: "StillImage", facet: "speciesKey", facetLimit: 24 }; if (S.cls) p.classKey = S.cls.split(",")[0];
+    const tok = ++S.tok, box = $("#lf-grid"), p = { mediaType: "StillImage", datasetKey: INAT, facet: "speciesKey", facetLimit: 24 }; if (S.cls) p.classKey = S.cls.split(",")[0];
     box.innerHTML = Array.from({ length: 8 }, () => `<div class="lf-c is-wait"><i></i></div>`).join("");
     let j; try { j = await occ(p); } catch (e) { if (tok === S.tok) box.innerHTML = `<p class="lf-off">تعذّر الاتصال بـ GBIF الآن، فلا نعرض قائمة بديلة. حاول بعد قليل.</p>`; return; } if (tok !== S.tok) return;
-    const keys = facet(j, "SPECIES_KEY"); if (!keys.length) { box.innerHTML = `<p class="lf-off">لا صور مسجّلة لهذه المجموعة هنا. قد يكون رصدك أول سجل لها.</p>`; return; }
+    const keys = facet(j, "SPECIES_KEY"); if (!keys.length) { box.innerHTML = `<p class="lf-off">لا صور حقلية لهذه المجموعة هنا بعد. قد تكون صورتك أول سجل مصوّر لها.</p>`; return; }
     box.innerHTML = keys.map(k => `<button type="button" class="lf-c is-wait" data-sp="${k.name}"><i></i></button>`).join("");
     await Promise.all(keys.map(async k => {
-      const el = box.querySelector(`[data-sp="${k.name}"]`); try { const [o, v] = await Promise.all([occ({ speciesKey: k.name, mediaType: "StillImage", limit: 1 }), get(`/species/${k.name}/vernacularNames`, { limit: 200 }).catch(() => ({ results: [] }))]); if (tok !== S.tok) return;
+      const el = box.querySelector(`[data-sp="${k.name}"]`); try { const [o, v] = await Promise.all([occ({ speciesKey: k.name, mediaType: "StillImage", datasetKey: INAT, limit: 1 }), get(`/species/${k.name}/vernacularNames`, { limit: 200 }).catch(() => ({ results: [] }))]); if (tok !== S.tok) return;
         const r = o.results[0], m = (r.media || []).find(x => x.identifier) || {}, ar = v.results.find(x => x.language === "ara"), en = v.results.find(x => x.language === "eng"), st = IUCN[r.iucnRedListCategory], src = String(m.identifier || "").replace(/\/original\./, "/medium.");
         el.classList.remove("is-wait"); el.innerHTML = `<img src="${/^https:/.test(src) ? esc(src) : ""}" alt="" loading="lazy" decoding="async"><b>${ar ? esc(ar.vernacularName) : `<bdi dir="ltr">${esc(en ? en.vernacularName : r.species)}</bdi>`}</b><em dir="ltr">${esc(r.species)}</em>${st && st[1] !== "ok" ? `<span class="chip tone-${st[1]}">${st[0]}</span>` : ""}<small>تصوير ${esc(m.rightsHolder || m.creator || r.recordedBy || "غير مذكور")}${/by-nc/.test(m.license || "") ? "، CC BY-NC" : /by-sa/.test(m.license || "") ? "، CC BY-SA" : /\/by\//.test(m.license || "") ? "، CC BY" : /zero|cc0/i.test(m.license || "") ? "، CC0" : ""}</small>`; el.dataset.name = ar ? ar.vernacularName : en ? en.vernacularName : r.species; el.dataset.sci = r.species;
       } catch (e) { el.remove(); }

@@ -547,15 +547,16 @@
   }
   async function loadFlow() {
     if (T.tm.flow) return T.tm.flow;
-    const c = U.store.get("tw_flow", null);
+    const c = U.store.get("tw_flow2", null);
     if (c && Date.now() - c.at < 7 * 86400000) return (T.tm.flow = c.data);
     const end = new Date().toISOString().slice(0, 10);
-    const r = await fetch(`${FLOOD}?latitude=${TIKRIT.lat}&longitude=${TIKRIT.lon}&daily=river_discharge&start_date=1984-01-01&end_date=${end}`);
+    const cell = await ECO.live.river(TIKRIT.lat, TIKRIT.lon);
+    const r = await fetch(`${FLOOD}?latitude=${cell.lat}&longitude=${cell.lon}&daily=river_discharge&start_date=1984-01-01&end_date=${end}`);
     if (!r.ok) throw new Error("FLOOD");
     const j = await r.json(), t = j.daily.time, q = j.daily.river_discharge, by = {};
     t.forEach((d, i) => { const y = +d.slice(0, 4); if (U.isNum(q[i])) { (by[y] = by[y] || []).push(q[i]); } });
     const data = Object.fromEntries(Object.entries(by).filter(([, a]) => a.length > 200).map(([y, a]) => [y, +(a.reduce((s, x) => s + x, 0) / a.length).toFixed(0)]));
-    T.tm.flow = data; try { U.store.set("tw_flow", { at: Date.now(), data }); } catch (e) { /* */ }
+    T.tm.flow = data; try { U.store.set("tw_flow2", { at: Date.now(), data }); } catch (e) { /* */ }
     return data;
   }
   function areaSeries() {
@@ -666,8 +667,7 @@
     const [lon, lat] = s.p, today = new Date().toISOString().slice(0, 10);
     const inp = { Q: null, Qdate: null, wind: null, wdir: null, slope: null };
     try {
-      const r = await fetch(`${FLOOD}?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=river_discharge&past_days=3&forecast_days=3`);
-      const j = await r.json(); const t = j.daily.time, q = j.daily.river_discharge;
+      const { time: t, q } = await ECO.live.river(lat, lon);
       let i = t.indexOf(today); if (i < 0 || !U.isNum(q[i])) i = q.map((v, k) => (U.isNum(v) ? k : -1)).filter(k => k >= 0).pop();
       if (i != null && i >= 0) { inp.Q = q[i]; inp.Qdate = t[i]; }
     } catch (e) { /* */ }

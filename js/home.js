@@ -67,7 +67,8 @@
     const s = ECO.STATIONS[0], j = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
     rows();
     j(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m`).then(d => { R.wind = { v: d.current.wind_speed_10m, d: d.current.wind_direction_10m, t: d.current.temperature_2m }; }).catch(() => { R.wind = false; }).then(rows);
-    j(`https://flood-api.open-meteo.com/v1/flood?latitude=${s.lat}&longitude=${s.lon}&daily=river_discharge&past_days=8&forecast_days=1`).then(d => { const q = d.daily.river_discharge.filter(U.isNum), v = q[q.length - 1], w = q[Math.max(0, q.length - 8)]; if (!U.isNum(v) || !(w > 0)) throw 0; R.q = { v, p: (v - w) / w * 100 }; }).catch(() => { R.q = false; }).then(rows);
+// خلية مجرى دجلة في شبكة GloFAS قرب تكريت (إحداثية المدينة نفسها تقع في خلية يابسة)
+    j(`https://flood-api.open-meteo.com/v1/flood?latitude=34.575&longitude=43.675&daily=river_discharge&past_days=8&forecast_days=1`).then(d => { const q = d.daily.river_discharge.filter(U.isNum), v = q[q.length - 1], w = q[Math.max(0, q.length - 8)]; if (!(v > 20) || !(w > 20)) throw 0; R.q = { v, p: (v - w) / w * 100 }; }).catch(() => { R.q = false; }).then(rows);
     try {
       const S = (await K.sats()).filter(x => /Sentinel-2|Landsat/.test(x.name)); let b = null;
       for (const x of S) { const n = await K.nextPass(x, s.lat, s.lon, 10); if (n && (!b || n.t < b.t)) b = { t: n.t, name: x.name }; }

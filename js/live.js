@@ -34,6 +34,15 @@
     /* تاريخ عربي بأرقام لاتينية */
     day: iso => new Intl.DateTimeFormat("ar-IQ-u-nu-latn", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z")),
     dayY: iso => new Intl.DateTimeFormat("ar-IQ-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z")),
+    /* خلية مجرى النهر في شبكة GloFAS (0.05°): من تسع خلايا حول النقطة نأخذ الأعلى تصريفاً،
+       لأن أقرب خلية لإحداثية على الضفة كثيراً ما تكون يابسة وتصريفها صفر. مثل etl/geo.py */
+    async river(lat, lon) {
+      const o = [-0.05, 0, 0.05], c = o.flatMap(a => o.map(b => [+(lat + a).toFixed(3), +(lon + b).toFixed(3)]));
+      const r = await fetch(`https://flood-api.open-meteo.com/v1/flood?latitude=${c.map(x => x[0]).join()}&longitude=${c.map(x => x[1]).join()}&daily=river_discharge&past_days=8&forecast_days=3`);
+      if (!r.ok) throw new Error("FLOOD"); const j = await r.json(); let best = null;
+      (Array.isArray(j) ? j : [j]).forEach((x, i) => { const q = x.daily.river_discharge.filter(U.isNum); if (!q.length) return; const m = U.mean(q); if (!best || m > best.m) best = { m, lat: c[i][0], lon: c[i][1], time: x.daily.time, q: x.daily.river_discharge }; });
+      if (!best || best.m < 20) throw new Error("NO_RIVER_CELL"); return best;
+    },
     signed: (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + U.fmt(Math.abs(v), d)
   };
 })();
