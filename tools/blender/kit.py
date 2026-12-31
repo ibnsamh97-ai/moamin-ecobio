@@ -164,7 +164,7 @@ def newmat(name,f,*a,**k):
 # ---------------- نبات ----------------
 WEB=os.environ.get('WEB')=='1'
 def tree_mesh(name,seed,h=5.5,spread=2.4,leaves=9000,ls=.085,kind='round'):
-    if WEB: leaves=int(leaves*(.24 if leaves>3000 else .4)); ls*=1.85 if leaves>1500 else 1.5
+    if WEB and leaves>1000: leaves=int(leaves*(.5 if leaves>3000 else .5)); ls*=1.4
     R=random.Random(seed); V=[];F=[];MI=[]; tips=[]
     def tube(a,b,r0,r1,n=7):
         if WEB: n=max(3,n//2+1)
@@ -262,12 +262,12 @@ def render(path,w,h,samples=None,ev=None,target=.18,q=90,look_='AgX - Medium Hig
     s.render.resolution_x=w; s.render.resolution_y=h; s.render.resolution_percentage=100
     if samples: s.cycles.samples=samples
     exr=path.rsplit('.',1)[0]+'.exr'; s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_depth='16'; s.render.filepath=os.path.abspath(exr); bpy.ops.render.render(write_still=True)
-    grade(exr,path,ev,target,q,look_); print('RENDER',path,w,h,'%.0fs'%(time.time()-t0),flush=True)
+    ev=grade(exr,path,ev,target,q,look_); os.remove(exr); print('RENDER',path,w,h,'%.0fs'%(time.time()-t0),flush=True); return ev
 def grade(exr,path,ev=None,target=.18,q=90,look_='AgX - Medium High Contrast'):
     import numpy as np; s=bpy.context.scene; im=bpy.data.images.load(os.path.abspath(exr),check_existing=False); a=np.empty(len(im.pixels),dtype=np.float32); im.pixels.foreach_get(a); a=a.reshape(im.size[1],im.size[0],4); L=a[...,:3]@np.array([.2126,.7152,.0722]); 
     if ev is None:
         k=np.log2(target/np.exp(np.mean(np.log(np.clip(L,1e-3,4))))); ev=float(np.clip(k,-3,5))
-    v=s.view_settings; v.view_transform='AgX'; v.look=look_; v.exposure=ev; v.gamma=1; st=s.render.image_settings; st.file_format='PNG' if path.endswith('png') else 'JPEG'; st.color_mode='RGB'; st.quality=q; im.save_render(os.path.abspath(path),scene=s); bpy.data.images.remove(im); print('ev %.2f'%ev)
+    v=s.view_settings; v.view_transform='AgX'; v.look=look_; v.exposure=ev; v.gamma=1; st=s.render.image_settings; st.file_format='PNG' if path.endswith('png') else 'JPEG'; st.color_mode='RGB'; st.quality=q; im.save_render(os.path.abspath(path),scene=s); bpy.data.images.remove(im); print('ev %.2f'%ev); return ev
 
 def dejitter(drop=None,FH=None):
     """وجوه متطابقة من صناديق متداخلة تطلع سودة: إزاحة عشوائية أقل من نصف ملم"""
@@ -309,7 +309,7 @@ def best_point(x0,y0,x1,y1,z,prefer=None):
             if best is None or sc>best[0]: best=(sc,x,y,m,tot)
     if not best: return None
     sc,x,y,m,tot=best; w=[sum(tot[(k+q)%16] for q in(-2,-1,0,1,2)) for k in range(16)]; k=w.index(max(w)); return x,y,m,k*math.pi/8
-def pano(path,x,y,z,w,samples,target=.2,skyview=False):
+def pano(path,x,y,z,w,samples,target=.2,ev=None):
     s=bpy.context.scene; o=cam(); c=o.data; c.type='PANO'
     c.panorama_type='EQUIRECTANGULAR'; c.clip_start=.03; o.location=(x,y,z); o.rotation_euler=(math.pi/2,0,0) # الوسط باتجاه الشمال +y
-    render(path,w,w//2,samples,None,target,91)
+    return render(path,w,w//2,samples,ev,target,92)

@@ -53,6 +53,7 @@
   --------------------------------------------------------------- */
   const PJ = { uPA: { value: null }, uPB: { value: null }, uDA: { value: null }, uDB: { value: null }, uCA: { value: null }, uCB: { value: null }, uW: { value: null } };
   function project(m, lit) {
+    if (!PJ.uCA.value) { PJ.uCA.value = new THREE.Vector3(); PJ.uCB.value = new THREE.Vector3(); PJ.uW.value = new THREE.Vector2(); }
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = s => {
       prev && prev.call(m, s); Object.assign(s.uniforms, PJ);
@@ -61,7 +62,7 @@
       s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
         varying vec3 vWP; varying vec3 vWN; uniform sampler2D uPA, uPB; uniform samplerCube uDA, uDB; uniform vec3 uCA, uCB; uniform vec2 uW;
         vec2 pjUv( vec3 d ) { return vec2( atan( d.x, - d.z ) * 0.15915494 + 0.5, asin( clamp( d.y, - 1.0, 1.0 ) ) * 0.31830989 + 0.5 ); }
-        float pjVis( samplerCube c, vec3 v, vec3 n ) { float l = length( v ); float s = textureCube( c, v ).r; float f = dot( n, n ) > 0.1 ? smoothstep( 0.02, 0.16, abs( dot( normalize( n ), v / l ) ) ) : 1.0; return ( 1.0 - smoothstep( s * 1.006 + 0.012, s * 1.012 + 0.035, l ) ) * f; }`)
+        float pjVis( samplerCube c, vec3 v, vec3 n ) { float l = length( v ); float s = textureCube( c, v ).r; float f = dot( n, n ) > 0.1 ? smoothstep( 0.02, 0.16, abs( dot( normalize( n ), v / l ) ) ) : 1.0; return ( 1.0 - smoothstep( s * 1.008 + 0.018, s * 1.015 + 0.048, l ) ) * f; }`)
         .replace("#include <encodings_fragment>", `#include <encodings_fragment>
         { vec3 a = vWP - uCA, b = vWP - uCB; float wa = uW.x > 0.0 ? uW.x * pjVis( uDA, a, vWN ) : 0.0, wb = uW.y > 0.0 ? uW.y * pjVis( uDB, b, vWN ) : 0.0, w = wa + wb;
           if ( w > 0.0 ) { vec3 c = ( texture2D( uPA, pjUv( normalize( a ) ) ).rgb * wa + texture2D( uPB, pjUv( normalize( b ) ) ).rgb * wb ) / w; gl_FragColor.rgb = mix( gl_FragColor.rgb, c, smoothstep( 0.0, 0.12, w ) ); } }`);
@@ -70,7 +71,7 @@
   }
   function projector(D, st, scene, hide, V, small) {
     const R = st.renderer, L = new THREE.TextureLoader(), C = new Map(), busy = new Set(), blk = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blk.needsUpdate = true;
-    const e0 = new THREE.WebGLCubeRenderTarget(1); PJ.uPA.value = PJ.uPB.value = blk; PJ.uDA.value = PJ.uDB.value = e0.texture; PJ.uCA.value = new THREE.Vector3(); PJ.uCB.value = new THREE.Vector3(); PJ.uW.value = new THREE.Vector2();
+    const e0 = new THREE.WebGLCubeRenderTarget(1); PJ.uPA.value = PJ.uPB.value = blk; PJ.uDA.value = PJ.uDB.value = e0.texture; PJ.uW.value.set(0, 0);
     const dm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Vector3() } }, vertexShader: "varying vec3 w; void main() { vec4 p = vec4( position, 1.0 );\n#ifdef USE_INSTANCING\np = instanceMatrix * p;\n#endif\np = modelMatrix * p; w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }", fragmentShader: "varying vec3 w; uniform vec3 c; void main() { gl_FragColor = vec4( distance( w, c ), 0.0, 0.0, 1.0 ); }" });
     const depth = p => {
       const rt = new THREE.WebGLCubeRenderTarget(small ? 512 : 1024, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }), cc = new THREE.CubeCamera(0.04, 260, rt); cc.position.set(p.p[0], p.p[1], p.p[2]); cc.updateMatrixWorld();
@@ -146,7 +147,7 @@
         const M = mat(H.mats[p.m], p.g), m = new THREE.Mesh(g, M); m.matrixAutoUpdate = false; if (M.transparent) { m.renderOrder = 2; glassy.push(m); } m.raycast = () => {};
         const lay = layers && (layers[p.l] || (p.g === "OUT" && !p.l ? layers.site : layers[p.mn[1] > D.fh - 0.1 ? "s1" : "s0"])); add.push([lay || scene, m]);
       });
-      const tm = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(D.leaf || 1) });
+      const tm = project(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(D.leaf || 1) }), false);
       H.trees.forEach(p => {
         const g = new THREE.BufferGeometry(), a = new Uint8Array(buf, B0 + p.o[1], p.n * 3), c = new Float32Array(p.n * 3); for (let i = 0; i < a.length; i++) c[i] = Math.pow(a[i] / 255, 2.2);
         g.setAttribute("position", dq(p.o[0], p.n, 3, p.mn, p.sc)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, B0 + p.o[2], p.i), 1));

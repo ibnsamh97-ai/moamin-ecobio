@@ -64,7 +64,7 @@ def pack(idx,size,dens):
         if grp[i]=='OUT':
             r=max(0,np.hypot(max(0,abs(C[i][0]-(0 if v=='campus' else 2))-17),max(0,abs(C[i][1]-(-14 if v=='campus' else 6))-24))); d=dens/(1+r*.35)
         W.append((q,s,d))
-    pw=np.array([max(1,np.ceil(s[0]*d)) for q,s,d in W])+3; ph=np.array([max(1,np.ceil(s[1]*d)) for q,s,d in W])+3; rot=ph>pw; a=np.where(rot,ph,pw); b=np.where(rot,pw,ph)
+    pw=np.array([max(2,np.ceil(s[0]*d)) for q,s,d in W])+3; ph=np.array([max(2,np.ceil(s[1]*d)) for q,s,d in W])+3; rot=ph>pw; a=np.where(rot,ph,pw); b=np.where(rot,pw,ph)
     if a.max()>size: return None
     od=np.lexsort((-a,-b)); X=np.zeros(len(a));Y=np.zeros(len(a)); x=y=h=0
     for k in od:
@@ -76,8 +76,25 @@ def pack(idx,size,dens):
     for k,(q,s,d) in enumerate(W):
         cw=pw[k]-3; ch=ph[k]-3; r=np.stack([q[:,0]/(s[0]+1e-9)*cw,q[:,1]/(s[1]+1e-9)*ch],1)
         if rot[k]: r=r[:,::-1]
-        out.append((r+[X[k]+1.5,Y[k]+1.5])/size)
+        out.append((r+[X[k]+1.0,Y[k]+1.0])/size)
     return out
+# وجوه مدفونة: معظم أشعتها تصطدم بظهر سطح قريب أو بسطح ملاصق
+from mathutils.bvhtree import BVHTree
+if os.environ.get('SCAN'):
+    V=np.concatenate([f[0] for f in faces]).tolist(); st=np.concatenate([[0],np.cumsum([len(f[0]) for f in faces])[:-1]]); F=[tuple(range(s,s+len(f[0]))) for s,f in zip(st,faces)]; T=BVHTree.FromPolygons(V,F); K=16; dirs=[]
+    for k in range(K): r=math.sqrt((k+.5)/K); a=k*2.399; dirs.append((r*math.cos(a),r*math.sin(a),math.sqrt(max(.02,1-r*r))))
+    KEEP2={m.name for m in bpy.data.materials if m.node_tree and any(n.type in('EMISSION','BSDF_TRANSPARENT') for n in m.node_tree.nodes)}; CUL=[]
+    for i,f in enumerate(faces):
+        if bad[i] or f[3] in KEEP2: continue
+        n=Vector(FNn[i]); u=n.orthogonal().normalized(); w=n.cross(u); hid=0; c_=f[0]; m_=int(min(12,max(1,math.ceil(math.sqrt(AR[i])/.12)))) if AR[i]>.0015 else 1; q_=c_[3] if len(c_)==4 else c_[2]; pts=[c_[0]+(c_[1]-c_[0])*((a_+.5)/m_)+(q_-c_[0])*((b_+.5)/m_) for a_ in range(m_) for b_ in range(m_) if len(c_)==4 or a_+b_<m_] or [c_.mean(0)]; N=0
+        for pt in pts:
+            o=Vector(pt)+n*.0022
+            for d in dirs:
+                N+=1; loc,nn,ix,ds=T.ray_cast(o,u*d[0]+w*d[1]+n*d[2])
+                if loc is not None and (ds<.012 or (ds<1.2 and FNn[ix]@np.array(u*d[0]+w*d[1]+n*d[2])>0 and grp[ix]!='x')): hid+=1
+        if hid>=N*.985: CUL.append(i)
+    np.save(f'out/{v}-cull{os.environ.get("CTAG","")}.npy',np.array(CUL)); print('cull',len(CUL),'of',len(faces),flush=True); sys.exit()
+
 CF=f'out/{v}-cull.npy'; cull=set(np.load(CF).tolist()) if os.path.exists(CF) and not os.environ.get('NOCULL') else set()
 for i in cull: bad[i]=True
 print('culled',len(cull),flush=True)
@@ -86,7 +103,18 @@ for g in('L0','L1','OUT'):
     idx=[i for i in range(len(faces)) if grp[i]==g and not bad[i]]; lo,hi=1,400
     for _ in range(16):
         m=(lo+hi)/2; r=pack(idx,SZ,m); lo,hi=(m,hi) if r else (lo,m)
-    lm=pack(idx,SZ,lo); IDX[g]=idx; LMU[g]=lm; print(g,len(idx),'px/m %.1f'%lo,flush=True)
+    lm=pack(idx,SZ,lo); IDX[g]=idx; LMU[g]=lm;
+    if os.environ.get('EXTRA'): # وجوه حُذفت خطأً: ترجع بضوء أقرب وجه يشبهها
+        from mathutils.kdtree import KDTree
+        ex=[i for i in cull-set(np.load(f'out/{v}-cullB.npy').tolist()) if grp[i]==g]; T2=KDTree(len(idx)); [T2.insert(Vector(C[q]),j) for j,q in enumerate(idx)]; T2.balance(); add=[]
+        for i in ex:
+            best=None
+            for co_,j,ds in T2.find_n(Vector(C[i]),24):
+                sc_=ds+(0 if faces[idx[j]][3]==faces[i][3] else .25)+(1-float(FNn[idx[j]]@FNn[i]))*.4
+                if best is None or sc_<best[0]: best=(sc_,j)
+            add.append(np.repeat(lm[best[1]].mean(0)[None],len(faces[i][0]),0))
+        idx=idx+ex; lm=lm+add; print('extra',g,len(ex))
+    print(g,len(idx),'px/m %.1f'%lo,flush=True)
     # شبكة بلندر
     V=np.concatenate([faces[i][0] for i in idx]); cnt=[len(faces[i][0]) for i in idx]; st=np.concatenate([[0],np.cumsum(cnt)[:-1]]); F=[tuple(range(s,s+c)) for s,c in zip(st,cnt)]
     me=bpy.data.meshes.new(g); me.from_pydata(V.tolist(),[],F); U=me.uv_layers.new(name='UVMap'); U.data.foreach_set('uv',np.concatenate([faces[i][2] for i in idx]).ravel()); L=me.uv_layers.new(name='lm'); L.data.foreach_set('uv',np.concatenate(lm).ravel().astype(float))
@@ -133,6 +161,7 @@ for n,os_ in TR.items():
     for a in arr: blob+=b'\0'*(-len(blob)%4); off.append(len(blob)); blob+=a.tobytes()
     META['trees'].append({'k':n,'n':len(P),'i':len(ix),'o':off,'mn':mn.round(4).tolist(),'sc':sc.round(5).tolist(),'t':[[round(x,3) for x in(o.location.x,o.location.z,-o.location.y,o.rotation_euler[2],o.scale.x)] for o in os_]}); print('tree',n,len(ix)//3,'x',len(os_))
 head=json.dumps(META,separators=(',',':')).encode(); head+=b' '*(-len(head)%4); raw=len(head).to_bytes(4,'little')+head+blob; open(f'out/{v}.mesh','wb').write(gzip.compress(raw,9)); print('mesh raw %.1fMB gz %.1fMB'%(len(raw)/1e6,os.path.getsize(f'out/{v}.mesh')/1e6),flush=True)
+if os.environ.get('EXTRA'): sys.exit()
 for o in list(bpy.data.objects):
     if o.type=='MESH' and o.name.split('.')[0] not in SKIPN and not o.name.startswith('BAKE_'): bpy.data.objects.remove(o)
 sc=bpy.context.scene
@@ -147,7 +176,7 @@ for m in bpy.data.materials:
                     for l in list(n.inputs[q].links): m.node_tree.links.remove(l)
                     n.inputs[q].default_value=d
             if n.type=='EMISSION' and m.node_tree: pass
-setup(S,5); sc.cycles.use_denoising=False; sc.cycles.use_adaptive_sampling=True; sc.cycles.sample_clamp_indirect=4; sc.render.bake.margin=0 if SZ<=1024 else 3; sc.render.bake.margin_type='EXTEND'; sc.render.bake.use_clear=True; sc.render.bake.use_pass_color=False
+setup(S,5); sc.cycles.use_denoising=False; sc.cycles.use_adaptive_sampling=False; sc.cycles.sample_clamp_indirect=4; sc.render.bake.margin=0 if SZ<=2048 else 3; sc.render.bake.margin_type='EXTEND'; sc.render.bake.use_clear=True; sc.render.bake.use_pass_color=False
 for g,o in OBJ.items():
     if ONLY and g not in ONLY: continue
     t0=time.time(); im=bpy.data.images.new('LM_'+g,SZ,SZ,float_buffer=True,alpha=False)
@@ -158,14 +187,14 @@ for g,o in OBJ.items():
         for z in nt.nodes: z.select=(z.name=='BK')
         nt.nodes.active=q; m.update_tag()
     bpy.context.view_layer.update()
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=0 if SZ<=1024 else 3)
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=0 if SZ<=2048 else 3)
     a=np.empty(SZ*SZ*4,np.float32); im.pixels.foreach_get(a); np.save(f'out/lm-{v}-{g}-{SZ}.npy',a.reshape(SZ,SZ,4)[...,:3].astype(np.float16)); print('BAKED',g,SZ,'%.0fs'%(time.time()-t0),flush=True)
-    if SZ<=1024:
+    if SZ<=2048:
         idx=IDX[g]; z=a.reshape(SZ,SZ,4)[...,:3].max(-1); 
         for j,i in enumerate(idx):
-            u=LMU[g][j]*SZ; x0,y0=np.floor(u.min(0)).astype(int); x1,y1=np.ceil(u.max(0)).astype(int); 
+            u=LMU[g][j]*SZ; x0,y0=np.round(u.min(0)).astype(int); x1,y1=np.round(u.max(0)).astype(int); 
             r=z[y0:max(y1,y0+1),x0:max(x1,x0+1)]; f_=(r>1e-4).mean(); ml=faces[i][3].split('@')[0]
             if ml in KEEP: continue
             if f_<(.02 if AR[i]>.4 else .12): CUL.append(i)
-if SZ<=1024: np.save(CF,np.array(CUL)); print('cull',len(CUL))
+if 0: np.save(CF,np.array(CUL)); print('cull',len(CUL))
 print('BAKEDONE')
