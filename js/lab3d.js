@@ -626,22 +626,18 @@
   const tmpV = V3(0, 0, 0);
 
   function buildRoom() {
+    /* سطوح الغرفة مرندرة في Blender Cycles بضوئها وظلالها (assets/real/lab-*)؛ أبعادها مطابقة لأبعاد الغرفة هنا */
     const room = new THREE.Group(); scene.add(room);
-    mesh(rbox(15.4, 0.16, 4.3, 0.05), MAT.bench, 0, -0.08, -0.05, room);
-    mesh(new THREE.BoxGeometry(15.4, 0.06, 0.08), MAT.benchEdge, 0, -0.13, 2.08, room);
-    for (let i = 0; i < 8; i++) {
-      const x = -6.75 + i * 1.93;
-      mesh(new THREE.BoxGeometry(1.85, 2.9, 0.06), MAT.cab, x, -1.62, 1.92, room);
-      mesh(new THREE.BoxGeometry(0.6, 0.05, 0.05), MAT.steel, x, -0.45, 1.97, room);
-    }
-    mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshStandardMaterial({ color: 0x0a1418, roughness: 0.9 }), 0, -3.1, 0, room).rotation.x = -Math.PI / 2;
-    const tile = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#13282e"; g.fillRect(0, 0, w, h); g.fillStyle = "#183239"; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); g.fillStyle = "rgba(255,255,255,.025)"; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) g.fillRect(x * 64 + 4, y * 64 + 4, 56, 14); });
-    tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(16, 7);
-    mesh(new THREE.PlaneGeometry(32, 14), new THREE.MeshStandardMaterial({ map: tile, roughness: 0.6 }), 0, 4, -2.25, room);
-    for (const s of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(10, 14), new THREE.MeshStandardMaterial({ color: 0x10232a, roughness: 0.8 }), s * 7.9, 4, 2, room); w.rotation.y = -s * Math.PI / 2; }
-    const win = mesh(new THREE.PlaneGeometry(3.4, 2.6), new THREE.MeshBasicMaterial({ color: 0x9fd2e4 }), -7.85, 2.6, 0.2, room); win.rotation.y = Math.PI / 2;
-    mesh(new THREE.BoxGeometry(15.2, 0.06, 0.55), MAT.steel, 0, 3.05, -1.95, room);
-    mesh(new THREE.BoxGeometry(15.2, 0.03, 0.04), MAT.glowTeal, 0, 3.0, -1.7, room);
+    const ld = new THREE.TextureLoader();
+    const baked = (name, w, h, x, y, z, rx, ry) => { const m = new THREE.MeshBasicMaterial({ color: 0x6d7775 }); ld.load("assets/real/lab-" + name + ".webp", t => { t.anisotropy = 8; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }); const o = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, room); o.rotation.set(rx || 0, ry || 0, 0); return o; };
+    baked("wall", 15.8, 11.6, 0, 2.7, -2.25);
+    baked("bench", 15.4, 4.3, 0, 0, -0.05, -Math.PI / 2);
+    baked("front", 15.4, 3.1, 0, -1.55, 2.1);
+    baked("floor", 15.8, 7.2, 0, -3.1, 5.4, -Math.PI / 2);
+    baked("left", 11.2, 11.6, -7.9, 2.7, 3.4, 0, Math.PI / 2);
+    baked("right", 11.2, 11.6, 7.9, 2.7, 3.4, 0, -Math.PI / 2);
+    mesh(new THREE.BoxGeometry(15.2, 0.06, 0.55), new THREE.MeshStandardMaterial({ color: 0xa97b4d, roughness: 0.5 }), 0, 3.05, -1.95, room);
+    mesh(new THREE.BoxGeometry(15.2, 0.03, 0.04), new THREE.MeshBasicMaterial({ color: 0xfff6e2 }), 0, 3.0, -1.7, room);
     const rnd = U.rng("shelf"), caps = [0x2f5fb3, 0xb8392f, 0x2c8d9c, 0xe6ae4f, 0x3a3f44, 0x5e8f3a];
     const decoA = new THREE.MeshStandardMaterial({ color: 0x7a4a1c, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
     const decoC = new THREE.MeshStandardMaterial({ color: 0xdbe9ec, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.55 });
@@ -651,23 +647,17 @@
       mesh(lathe([[0, 0]].concat(profilePts(rOf, h * 1.1, 10)), 18), rnd() < 0.4 ? decoA : decoC, x, 3.08, z, room);
       mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.1, 14), MAT.cap(caps[i % caps.length]), x, 3.08 + h * 1.1 + 0.05, z, room);
     }
-    const sign = (lines, w, h, x, y, o = {}) => { const t = labelTex(lines, Object.assign({ w: 512, h: Math.round(512 * h / w), fs: 44, fs2: 30 }, o)); const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), x, y, -2.23, room); return m; };
-    sign(["مختبر التلوث البيئي", "قسم علوم الحياة · كلية التربية للعلوم الصرفة"], 3.6, 0.9, 0, 4.25, { bg: "#e9efe9", band: "#2c8d9c" });
-    sign(["ارتدِ النظارات والقفازات", "السلامة أولاً"], 1.5, 0.75, -5, 4.2, { bg: "#fff3cf", band: "#e6ae4f", fs: 40 });
-    sign(["لا تأكل ولا تشرب داخل المختبر"], 1.5, 0.5, 5, 4.25, { bg: "#ffe1db", band: "#b8392f", fs: 36 });
-    scene.add(new THREE.HemisphereLight(0xe3f3ff, 0x1d150d, 0.62));
-    const key = new THREE.DirectionalLight(0xfff1de, 0.95); key.position.set(4, 9, 7); scene.add(key);
-    const fill = new THREE.DirectionalLight(0x9fdcff, 0.38); fill.position.set(-7, 5, 3); scene.add(fill);
-    const strip = new THREE.PointLight(0xbfeeff, 0.55, 9); strip.position.set(0, 2.8, -1.4); scene.add(strip);
-    // انعكاسات للزجاج والمعدن من بيئة بسيطة
-    try {
-      const env = new THREE.Scene(); env.background = new THREE.Color(0x0c1c22);
-      const pm = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3, 3, 3), side: THREE.DoubleSide });
-      const p1 = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), pm); p1.position.set(0, 8, 0); p1.rotation.x = Math.PI / 2; env.add(p1);
-      const p2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(1.6, 2, 2.4), side: THREE.DoubleSide })); p2.position.set(-9, 3, 0); p2.rotation.y = Math.PI / 2; env.add(p2);
-      const p3 = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(1.2, 1.1, 1), side: THREE.DoubleSide })); p3.position.set(0, 3, 9); env.add(p3);
-      const gen = new THREE.PMREMGenerator(st.renderer); scene.environment = gen.fromScene(env, 0.04).texture; gen.dispose();
-    } catch (e) { /* الانعكاسات اختيارية */ }
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0x8a8478, 0.22));
+    const key = new THREE.DirectionalLight(0xfff3e4, 0.62); key.position.set(-5, 10, 5); scene.add(key);
+    // ظل الأدوات على سطح الطاولة، من جهة الشباك كما في الرندر
+    st.renderer.shadowMap.enabled = true; st.renderer.shadowMap.type = THREE.PCFSoftShadowMap; key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -0.0008;
+    Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6, bottom: -4, near: 1, far: 26 });
+    const sh = mesh(new THREE.PlaneGeometry(15.4, 4.3), new THREE.ShadowMaterial({ opacity: 0.38 }), 0, 0.002, -0.05, room); sh.rotation.x = -Math.PI / 2; sh.receiveShadow = true;
+    const sw = mesh(new THREE.PlaneGeometry(15.4, 8), new THREE.ShadowMaterial({ opacity: 0.16 }), 0, 4, -2.24, room); sw.receiveShadow = true;
+    const fill = new THREE.DirectionalLight(0xe6f1f5, 0.1); fill.position.set(-7, 5, 3); scene.add(fill);
+    const strip = new THREE.PointLight(0xfff1dc, 0.12, 9); strip.position.set(0, 2.8, -1.4); scene.add(strip);
+    // انعكاسات الزجاج والمعدن من صورة 360 للغرفة نفسها
+    ld.load("assets/real/lab-env.webp", t => { try { t.mapping = THREE.EquirectangularReflectionMapping; const gen = new THREE.PMREMGenerator(st.renderer); scene.environment = gen.fromEquirectangular(t).texture; gen.dispose(); t.dispose(); } catch (e) { /* الانعكاسات اختيارية */ } });
   }
 
   function camApply() {
@@ -1048,7 +1038,9 @@
   }
   function hitbox(parent, x, y, z, r = 0.14) { return mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ visible: false }), x, y, z, parent); }
 
-  function frame(dt) { tickAnims(dt); camTick(dt); tickRings(dt); handTick(dt); updateLabels(); }
+  let shN = 0;
+  function castAll() { if (expGroup && shN++ % 30 === 0) expGroup.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) o.castShadow = o.material.visible !== false && !o.material.isMeshBasicMaterial && o.material.opacity > 0.5; }); }
+  function frame(dt) { castAll(); tickAnims(dt); camTick(dt); tickRings(dt); handTick(dt); updateLabels(); }
 
   /* ------------------------------------------------------------------
      واجهة التجربة: البطاقة والصينية والدفتر والرسم والنتائج
