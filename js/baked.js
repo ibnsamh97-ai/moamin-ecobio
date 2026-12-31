@@ -118,6 +118,8 @@
       const R = st.renderer; R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = 1;
       if (scene.fog) { scene.fog.color.setRGB(0.42, 0.55, 0.68); scene.fog.near = 90; scene.fog.far = 420; }
       if (owner) owner.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(a => { if (a._bk) return; a._bk = 1; a.color && a.color.convertSRGBToLinear(); if (a.map) a.map.encoding = THREE.sRGBEncoding; a.toneMapped = false; a.needsUpdate = true; }); });
+      // العين تتكيّف: تعريض كل غرفة من متوسط ضوئها، وينتقل بنعومة
+      if (D.exp) { const tk = st.tick; let ex = 1; st.tick = (dt, tt) => { tk && tk(dt, tt); const c = st.camera.position, l = c.y > D.fh + 0.4 ? 1 : 0; let w = 1; if (c.y < 2 * D.fh) for (const q of D.exp) if (q[0] === l && c.x >= q[1] && c.x <= q[2] && c.z >= q[3] && c.z <= q[4]) { w = q[5]; break; } ex += (w - ex) * Math.min(1, dt * 3); R.toneMappingExposure = ex; }; }
       stage.classList.add("is-baked"); note.remove(); ECO.baked.ready[kind] = true; return true;
     } catch (e) { console.warn("baked", e); note.remove(); return false; }
   }

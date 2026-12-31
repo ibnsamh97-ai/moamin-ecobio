@@ -1,6 +1,6 @@
 """تنقية صور الضوء وضغطها، وصور الانعكاس والسماء، وملف بيانات الجولة"""
 import sys,json,os,shutil,time,math; import bpy, numpy as np; from PIL import Image
-O='/home/claude/moamin-ecobio/assets/real'; SZ=int(sys.argv[2]) if len(sys.argv)>2 else 4096; EV={'L0':.45,'L1':.45,'OUT':-1.45}
+O='/home/claude/moamin-ecobio/assets/real'; SZ=int(sys.argv[2]) if len(sys.argv)>2 else 4096; EV={'L0':.45,'L1':.45,'OUT':-1.62}
 def oidn(a):
     """منقّي OIDN عبر مُركِّب بلندر"""
     H,W,_=a.shape; im=bpy.data.images.new('n',W,H,float_buffer=True,alpha=False); im.colorspace_settings.name='Non-Color'; im.pixels.foreach_set(np.dstack([a,np.ones((H,W),np.float32)]).astype(np.float32).ravel()); im.update(); p='/tmp/n.exr'; sc=bpy.context.scene; im.filepath_raw=p; im.file_format='OPEN_EXR'; im.save()
@@ -36,6 +36,9 @@ def tidy(v,A):
             z=int(I[i]); q=i+3<len(I) and int(I[i+3])==z and int(I[i+4])==z+2 and int(I[i+5])==z+3; k=4 if q else 3; st=6 if q else 3; u=U[z:z+k]; x0,y0=np.round(u.min(0)).astype(int); x1,y1=np.maximum(np.round(u.max(0)).astype(int),[x0+1,y0+1]); r=a[y0:y1,x0:x1]; lit=r.max(-1)>2e-4; f=lit.mean() if q else min(1,lit.mean()*2); ar=np.linalg.norm(np.cross(P[z+1]-P[z],P[z+k-1]-P[z])); tot+=1
             if not kp and f<(.05 if ar>.4 else .34): drop+=1; i+=st; continue
             keep.append(I[i:i+st]); i+=st; h,w=r.shape[:2]
+            if q and p['g']!='OUT' and ar<1.3 and min(h,w)>9:
+                sg=min(5.5,min(h,w)/5); kr=int(sg*2.2); K=np.exp(-.5*(np.arange(-kr,kr+1)/sg)**2); m=lit.astype(np.float32); bl=lambda x,ax:np.apply_along_axis(lambda y:np.convolve(np.pad(y,kr,'edge'),K,'valid'),ax,x)
+                d=np.maximum(bl(bl(m,0),1),1e-4); r[:]=np.stack([bl(bl(r[...,c]*m,0),1)/d for c in range(3)],-1)
             if q and min(h,w)<=9:
                 m=lit[...,None].astype(np.float32); 
                 if max(h,w)<=12: r[:]=(r*m).sum((0,1))/m.sum()
@@ -67,6 +70,22 @@ for g in('L0','L1','OUT'):
         np.save(f,np.where(m[...,None],np.maximum(b,0),0).astype(np.float16))
     A[g]=np.load(f).astype(np.float32)
 tidy(v,A)
+def regions(v):
+    """تعريض كل غرفة من متوسط ضوئها، مثل عين تتكيّف"""
+    raw,H,B=faces_of(v); R=[r for r in json.load(open(f'glb/{v}-reg.json'))]; FH=3.7 if v=='campus' else 3.8; acc=[[] for _ in R]
+    for p in H['parts']:
+        if p['g']=='OUT': continue
+        a=A[p['g']]; S=a.shape[0]; U=np.frombuffer(raw,'<u2',p['n']*2,B+p['o'][3]).reshape(-1,2)/65535*S; P=np.frombuffer(raw,'<u2',p['n']*3,B+p['o'][0]).reshape(-1,3)/65535*np.array(p['sc'])+np.array(p['mn']); I=np.frombuffer(raw,'<u4' if p['b'] else '<u2',p['i'],B+p['o'][4]).reshape(-1,3)
+        T=P[I]; ar=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1); k=ar>.05; c=T[k].mean(1); u=np.clip(U[I[k]].mean(1).astype(int),0,S-1); l=a[u[:,1],u[:,0]].mean(-1); w=ar[k]; ok=l>1e-3
+        for i,r in enumerate(R):
+            q=ok&(c[:,0]>r['x0']-.12)&(c[:,0]<r['x1']+.12)&(c[:,2]>r['z0']-.12)&(c[:,2]<r['z1']+.12)&(c[:,1]>r['lvl']*FH+.02)&(c[:,1]<r['lvl']*FH+3.6)
+            if q.any(): acc[i].append((np.log2(np.minimum(l[q],2)),w[q]))
+    out=[]
+    for r,x in zip(R,acc):
+        if not x: continue
+        l=np.concatenate([q[0] for q in x]); w=np.concatenate([q[1] for q in x]); m=float((l*w).sum()/w.sum()); e=2**float(np.clip((-2.15-m)*.75,-1.6,1.7)); out.append([r['lvl'],round(r['x0'],2),round(r['x1'],2),round(r['z0'],2),round(r['z1'],2),round(e,3)]); print(r['id'],'%.2f %.2f'%(m,e))
+    return out
+RG=regions(v)
 for g in('L0','L1','OUT'):
     b=A.pop(g); m=b.max(-1)>2e-4; b[~m]=0; b=dilate(b,m,5); b=smooth(b,CV.get(g,[]),SZ); M=float(np.percentile(b[::3,::3].max(-1)[m[::3,::3]],99.6)); M=min(M,3.4 if g!='OUT' else 9); x=np.clip(b/M,0,1); del b; x=np.where(x<=.0031308,x*12.92,1.055*x**(1/2.4)-.055)[::-1]; im=Image.fromarray((x*255+.5).astype('uint8')); del x; n=f'{v}-{g.lower()}'
     im.save(f'{O}/{n}.webp',quality=93,method=4); im.resize((SZ//2,SZ//2),Image.BOX).save(f'{O}/{n}-s.webp',quality=90,method=4); lm[g]={'img':n,'k':round(M*2**EV[g],3)}; print(g,'M %.2f'%M,os.path.getsize(f'{O}/{n}.webp')//1024,'KB',flush=True)
@@ -74,5 +93,5 @@ P={'campus':('p3072-campus-lobby','p3072-campus-yard'),'deanery':('p3072-deanery
 for s,n in zip(P,('in','out')): Image.open(f'out/{s}.jpg').resize((1024,512),Image.LANCZOS).save(f'{O}/{v}-env-{n}.webp',quality=82)
 F='/home/claude/moamin-ecobio/js/baked-data.js'; D={}
 if os.path.exists(F): D=json.loads(open(F).read().split('ECO.BAKED = ')[1].rstrip(';\n'))
-D[v]={'v':int(time.time())%10**7,'fh':3.7 if v=='campus' else 3.8,'mesh':f'{v}.mesh.bin','lm':lm,'envIn':f'{v}-env-in.webp','envOut':f'{v}-env-out.webp','sky':f'{v}-sky.webp','leaf':1.5,'mats':json.load(open(f'out/{v}-mats.json'))}
+D[v]={'v':int(time.time())%10**7,'fh':3.7 if v=='campus' else 3.8,'mesh':f'{v}.mesh.bin','lm':lm,'envIn':f'{v}-env-in.webp','envOut':f'{v}-env-out.webp','sky':f'{v}-sky.webp','leaf':1.35,'exp':RG,'mats':json.load(open(f'out/{v}-mats.json'))}
 open(F,'w').write('/* مولّد من tools/blender/fin.py: خامات الجولة الواقعية وصور ضوئها. لا يُعدَّل يدوياً */\nwindow.ECO.BAKED = '+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'); print('FIN')
