@@ -536,7 +536,7 @@
       if (!st.running) return;
       const dt = Math.min(0.05, (t - (st.last || t)) / 1000); st.last = t;
       st.tick && st.tick(dt, t / 1000);
-      renderer.render(scene, camera);
+      if (!st.skip) renderer.render(scene, camera);
       st.raf = requestAnimationFrame(loop);
     };
     st.start = () => { if (st.running) return; st.running = true; st.last = 0; st.resize(); st.raf = requestAnimationFrame(loop); };
