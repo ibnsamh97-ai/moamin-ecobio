@@ -46,6 +46,62 @@
     m.customProgramCacheKey = () => "baked1"; return m;
   }
 
+  /* ---------------------------------------------------------------
+     إسقاط صور Blender على الهندسة: كل سطح يأخذ لونه من أقرب صورتي 360
+     تراه فعلاً (بفحص عمق)، وما لا تراه أي صورة يبقى على ضوئه المخبوز.
+     فيرى الزائر الصورة المرندرة نفسها وهو يتحرك داخلها بحرية.
+  --------------------------------------------------------------- */
+  const PJ = { uPA: { value: null }, uPB: { value: null }, uDA: { value: null }, uDB: { value: null }, uCA: { value: null }, uCB: { value: null }, uW: { value: null } };
+  function project(m, lit) {
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = s => {
+      prev && prev.call(m, s); Object.assign(s.uniforms, PJ);
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; varying vec3 vWN;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\n#ifdef USE_INSTANCING\nvWP = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;\n#else\nvWP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\n#endif\n" + (lit ? "vWN = mat3( modelMatrix ) * objectNormal;" : "vWN = vec3( 0.0 );"));
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+        varying vec3 vWP; varying vec3 vWN; uniform sampler2D uPA, uPB; uniform samplerCube uDA, uDB; uniform vec3 uCA, uCB; uniform vec2 uW;
+        vec2 pjUv( vec3 d ) { return vec2( atan( d.x, - d.z ) * 0.15915494 + 0.5, asin( clamp( d.y, - 1.0, 1.0 ) ) * 0.31830989 + 0.5 ); }
+        float pjVis( samplerCube c, vec3 v, vec3 n ) { float l = length( v ); float s = textureCube( c, v ).r; float f = dot( n, n ) > 0.1 ? smoothstep( 0.02, 0.16, abs( dot( normalize( n ), v / l ) ) ) : 1.0; return ( 1.0 - smoothstep( s * 1.006 + 0.012, s * 1.012 + 0.035, l ) ) * f; }`)
+        .replace("#include <encodings_fragment>", `#include <encodings_fragment>
+        { vec3 a = vWP - uCA, b = vWP - uCB; float wa = uW.x > 0.0 ? uW.x * pjVis( uDA, a, vWN ) : 0.0, wb = uW.y > 0.0 ? uW.y * pjVis( uDB, b, vWN ) : 0.0, w = wa + wb;
+          if ( w > 0.0 ) { vec3 c = ( texture2D( uPA, pjUv( normalize( a ) ) ).rgb * wa + texture2D( uPB, pjUv( normalize( b ) ) ).rgb * wb ) / w; gl_FragColor.rgb = mix( gl_FragColor.rgb, c, smoothstep( 0.0, 0.12, w ) ); } }`);
+    };
+    const k = m.customProgramCacheKey; m.customProgramCacheKey = () => "pj1" + (lit ? "L" : "B") + (lit ? "baked1" : ""); return m;
+  }
+  function projector(D, st, scene, hide, V, small) {
+    const R = st.renderer, L = new THREE.TextureLoader(), C = new Map(), busy = new Set(), blk = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blk.needsUpdate = true;
+    const e0 = new THREE.WebGLCubeRenderTarget(1); PJ.uPA.value = PJ.uPB.value = blk; PJ.uDA.value = PJ.uDB.value = e0.texture; PJ.uCA.value = new THREE.Vector3(); PJ.uCB.value = new THREE.Vector3(); PJ.uW.value = new THREE.Vector2();
+    const dm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Vector3() } }, vertexShader: "varying vec3 w; void main() { vec4 p = vec4( position, 1.0 );\n#ifdef USE_INSTANCING\np = instanceMatrix * p;\n#endif\np = modelMatrix * p; w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }", fragmentShader: "varying vec3 w; uniform vec3 c; void main() { gl_FragColor = vec4( distance( w, c ), 0.0, 0.0, 1.0 ); }" });
+    const depth = p => {
+      const rt = new THREE.WebGLCubeRenderTarget(small ? 512 : 1024, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }), cc = new THREE.CubeCamera(0.04, 260, rt); cc.position.set(p.p[0], p.p[1], p.p[2]); cc.updateMatrixWorld();
+      const hs = []; hide().forEach(o => { if (o.visible) { o.visible = false; hs.push(o); } }); const fog = scene.fog, bg = scene.background, cl = new THREE.Color(); R.getClearColor(cl); const ca = R.getClearAlpha(); R.setClearColor(0xffffff, 1);
+      const back = new THREE.Mesh(new THREE.SphereGeometry(250, 16, 12), dm); back.position.copy(cc.position); scene.add(back);
+      dm.uniforms.c.value.copy(cc.position); scene.overrideMaterial = dm; scene.fog = null; cc.update(R, scene); scene.overrideMaterial = null; scene.fog = fog; R.setClearColor(cl, ca); hs.forEach(o => (o.visible = true)); scene.remove(back); back.geometry.dispose(); return rt;
+    };
+    const get = p => {
+      if (C.has(p.id)) { const c = C.get(p.id); c.t = performance.now(); return c; }
+      if (busy.has(p.id) || busy.size > 1) return null; busy.add(p.id);
+      L.load(BASE + p.img + (small ? "-s" : "") + ".webp" + V, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; R.initTexture(t); C.set(p.id, { tex: t, rt: depth(p), t: performance.now() }); busy.delete(p.id);
+        while (C.size > (small ? 4 : 7)) { let o = null; C.forEach((c, k) => { if (k !== A && k !== B && (!o || c.t < C.get(o).t)) o = k; }); if (!o) break; const c = C.get(o); c.tex.dispose(); c.rt.dispose(); C.delete(o); } }, undefined, () => setTimeout(() => busy.delete(p.id), 4000)); return null;
+    };
+    let A = null, B = null, wa = 0, wb = 0; const by = id => D.panos.find(p => p.id === id);
+    const room = c => { const l = c.y > D.fh + 0.4 ? 1 : 0; if (c.y < 2 * D.fh) for (const q of D.exp) if (q[0] === l && c.x >= q[1] && c.x <= q[2] && c.z >= q[3] && c.z <= q[4]) return q; return null; };
+    return dt => {
+      const c = st.camera.position, r = room(c), lv = c.y > D.fh + 0.4 ? 1 : 0;
+      const rank = D.panos.map(p => { const d = Math.hypot(p.p[0] - c.x, (p.p[1] - c.y) * 2, p.p[2] - c.z), pr = p.r || (p.r = room({ x: p.p[0], y: p.p[1], z: p.p[2] }) || 1); return [d + (Math.abs(p.p[1] - c.y) > 2.2 ? 60 : 0) + (pr !== (r || 1) ? 4 : 0), p, d]; }).sort((x, y) => x[0] - y[0]);
+      const got = rank.slice(0, 4).filter(q => q[0] < 40).map(q => [get(q[1]), q[1], q[2]]).filter(q => q[0]).slice(0, 2);
+      if (rank[4] && rank[4][0] < 14) get(rank[4][1]);
+      const set = (s, q) => { PJ["uP" + s].value = q[0].tex; PJ["uD" + s].value = q[0].rt.texture; PJ["uC" + s].value.fromArray(q[1].p); };
+      // كل خانة تحتفظ بصورتها ما دامت مختارة، والوزن ينتقل بنعومة فلا يقفز اللون
+      const want = got.map(q => q[1].id); let tA = 0, tB = 0; const W = d => 1 / (d * d + 0.12);
+      if (!want.includes(A) && wa < 0.01) { const n = got.find(q => q[1].id !== B); A = n ? n[1].id : null; if (n) set("A", n); }
+      if (!want.includes(B) && wb < 0.01) { const n = got.find(q => q[1].id !== A); B = n ? n[1].id : null; if (n) set("B", n); }
+      const ga = got.find(q => q[1].id === A), gb = got.find(q => q[1].id === B); if (ga) tA = W(ga[2]); if (gb) tB = W(gb[2]); const s = tA + tB || 1; tA /= s; tB /= s;
+      const k = Math.min(1, dt * 6); wa += (tA - wa) * k; wb += (tB - wb) * k; if (wa < 0.004) wa = 0; if (wb < 0.004) wb = 0; PJ.uW.value.set(ECO.baked.off ? 0 : wa, ECO.baked.off ? 0 : wb);
+      ECO.baked.dbg = { A, B, wa, wb, loaded: [...C.keys()] };
+    };
+  }
+
   async function apply(kind, o) {
     const { st, scene, layers, stage } = o, D = (ECO.BAKED || {})[kind]; if (!D || !st) return false;
     const old = [], sky = []; let owner = null;
@@ -77,17 +133,17 @@
       const mat = (name, g) => {
         const id = name + "|" + g; if (MC[id]) return MC[id]; const M = D.mats[name] || { c: [0.7, 0.7, 0.7], r: 0.6, m: 0 }, out = g === "OUT", k = D.lm[g].k, c = new THREE.Color(1, 1, 1); if (M.c) c.setRGB(M.c[0], M.c[1], M.c[2]);
         let m;
-        if (M.e) m = new THREE.MeshBasicMaterial({ color: c.multiplyScalar(M.s), side: THREE.DoubleSide });
+        if (M.e) m = project(new THREE.MeshBasicMaterial({ color: c.multiplyScalar(M.s), side: THREE.DoubleSide }), false);
         else if (M.g || M.t) m = noLights(new THREE.MeshStandardMaterial({ color: M.g ? 0x0a1012 : c, transparent: true, opacity: M.g ? U.clamp(1.04 - (M.c[0] + M.c[1] + M.c[2]) / 3, 0.1, 0.75) : 0.6, roughness: 0.04, metalness: 0, envMap: out ? eOut : eIn, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide, lightMap: lm[g], lightMapIntensity: k }));
-        else m = noLights(new THREE.MeshStandardMaterial({ color: c, map: M.map ? map(M, name) : null, roughness: M.r, metalness: M.m > 0.5 ? 0.9 : 0, envMap: out ? eOut : eIn, envMapIntensity: M.m > 0.5 ? 1.5 : 0.75, lightMap: lm[g], lightMapIntensity: k, side: M.a || /^x\d|leaf|sign|plate/i.test(name) ? THREE.DoubleSide : THREE.FrontSide, alphaTest: M.a ? 0.4 : 0 }));
+        else m = project(noLights(new THREE.MeshStandardMaterial({ color: c, map: M.map ? map(M, name) : null, roughness: M.r, metalness: M.m > 0.5 ? 0.9 : 0, envMap: out ? eOut : eIn, envMapIntensity: M.m > 0.5 ? 1.5 : 0.75, lightMap: lm[g], lightMapIntensity: k, side: M.a || /^x\d|leaf|sign|plate/i.test(name) ? THREE.DoubleSide : THREE.FrontSide, alphaTest: M.a ? 0.4 : 0 })), true);
         return (MC[id] = m);
       };
-      const add = [];
+      const add = [], glassy = [];
       H.parts.forEach(p => {
         const g = new THREE.BufferGeometry(), nm = new Int8Array(buf, B0 + p.o[1], p.n * 3), no = new Float32Array(p.n * 3); for (let i = 0; i < nm.length; i++) no[i] = nm[i] / 127;
         g.setAttribute("position", dq(p.o[0], p.n, 3, p.mn, p.sc)); g.setAttribute("normal", new THREE.BufferAttribute(no, 3)); g.setAttribute("uv", dq(p.o[2], p.n, 2, p.un, p.us)); g.setAttribute("uv2", dq(p.o[3], p.n, 2, [0, 0], [1, 1]));
         g.setIndex(new THREE.BufferAttribute(p.b ? new Uint32Array(buf, B0 + p.o[4], p.i) : new Uint16Array(buf, B0 + p.o[4], p.i), 1)); g.computeBoundingSphere();
-        const M = mat(H.mats[p.m], p.g), m = new THREE.Mesh(g, M); m.matrixAutoUpdate = false; if (M.transparent) m.renderOrder = 2; m.raycast = () => {};
+        const M = mat(H.mats[p.m], p.g), m = new THREE.Mesh(g, M); m.matrixAutoUpdate = false; if (M.transparent) { m.renderOrder = 2; glassy.push(m); } m.raycast = () => {};
         const lay = layers && (layers[p.l] || (p.g === "OUT" && !p.l ? layers.site : layers[p.mn[1] > D.fh - 0.1 ? "s1" : "s0"])); add.push([lay || scene, m]);
       });
       const tm = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(D.leaf || 1) });
@@ -119,7 +175,8 @@
       if (scene.fog) { scene.fog.color.setRGB(0.42, 0.55, 0.68); scene.fog.near = 90; scene.fog.far = 420; }
       if (owner) owner.traverse(m => { if (m.isMesh) [].concat(m.material).forEach(a => { if (a._bk) return; a._bk = 1; a.color && a.color.convertSRGBToLinear(); if (a.map) a.map.encoding = THREE.sRGBEncoding; a.toneMapped = false; a.needsUpdate = true; }); });
       // العين تتكيّف: تعريض كل غرفة من متوسط ضوئها، وينتقل بنعومة
-      if (D.exp) { const tk = st.tick; let ex = 1; st.tick = (dt, tt) => { tk && tk(dt, tt); const c = st.camera.position, l = c.y > D.fh + 0.4 ? 1 : 0; let w = 1; if (c.y < 2 * D.fh) for (const q of D.exp) if (q[0] === l && c.x >= q[1] && c.x <= q[2] && c.z >= q[3] && c.z <= q[4]) { w = q[5]; break; } ex += (w - ex) * Math.min(1, dt * 3); R.toneMappingExposure = ex; }; }
+      const pj = D.panos && D.panos.length ? projector(D, st, scene, () => glassy.concat(sky, owner ? [owner] : [], scene.children.filter(m => m.isSprite || (m.isMesh && m.geometry.type === "RingGeometry"))), V, small) : null;
+      if (D.exp) { const tk = st.tick; let ex = D.eo || 1; st.tick = (dt, tt) => { tk && tk(dt, tt); const c = st.camera.position, l = c.y > D.fh + 0.4 ? 1 : 0; let w = D.eo || 1; if (c.y < 2 * D.fh) for (const q of D.exp) if (q[0] === l && c.x >= q[1] && c.x <= q[2] && c.z >= q[3] && c.z <= q[4]) { w = q[5]; break; } ex += (w - ex) * Math.min(1, dt * 3); R.toneMappingExposure = ex; if (pj) pj(dt); }; }
       stage.classList.add("is-baked"); note.remove(); ECO.baked.ready[kind] = true; return true;
     } catch (e) { console.warn("baked", e); note.remove(); return false; }
   }
