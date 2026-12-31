@@ -1520,6 +1520,7 @@
     materials(); signTextures(); instances();
     shell(); doors(); corridors(); ROOMS.forEach(buildRoom); outdoors(); buildAvatar();
     flushBatches(); flushInst(); regions();
+    if (ECO.baked) ECO.baked.apply("campus", { st, scene, layers: null, stage: stageEl });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => TEXJOBS.forEach(j => j()));
     ECO._tourBuildMs = Math.round(performance.now() - t0);
     U.$("#tour-joy").hidden = !coarse;

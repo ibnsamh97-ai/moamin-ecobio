@@ -22,7 +22,6 @@
 <link rel="stylesheet" href="css/live.css">
 <link rel="stylesheet" href="css/earth.css">
 <link rel="stylesheet" href="css/dive.css">
-<link rel="stylesheet" href="css/real.css">
 <!--/ECO:CSS-->
 <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("mo")}catch(e){}</script>
 </head>
@@ -662,11 +661,9 @@
     <div class="view-head">
       <div>
         <h2>جولة ثلاثية الأبعاد في قسم علوم الحياة</h2>
-        <p>نسخة مطابقة للقسم الحقيقي: مبنية على المخططين الهندسيين المعلّقين في القسم بأبعادهما (51.11 × 15.90 م)، والأسماء ولوحات الأبواب واللوحات الجدارية مأخوذة من صور القسم نفسه. اضغط على أي غرفة في الطابق لتدخلها وتلتفت حولك 360 درجة.</p>
+        <p>نسخة مطابقة للقسم الحقيقي: مبنية على المخططين الهندسيين المعلّقين في القسم بأبعادهما (51.11 × 15.90 م)، والأسماء ولوحات الأبواب واللوحات الجدارية مأخوذة من صور القسم نفسه. امشِ بين المختبرات والقاعات في الطابقين، واضغط على أي جهاز لتعرف ما يقيسه.</p>
       </div>
     </div>
-    <div class="rl" id="rl-campus"></div>
-    <div class="rl-walk"><h3>امشِ داخل النموذج</h3><p>النموذج الذي تتحرك فيه بنفسك، بشكل أبسط من الصور أعلاه. اضغط على أي جهاز لتعرف ما يقيسه.</p></div>
     <div class="tour-stage" id="tour-stage">
       <canvas id="tour-canvas" aria-label="جولة ثلاثية الأبعاد داخل قسم علوم الحياة"></canvas>
       <div class="tour-where" id="tour-where">الساحة الأمامية للقسم</div>
@@ -708,11 +705,9 @@
     <div class="view-head">
       <div>
         <h2>عمادة كلية التربية للعلوم الصرفة ثلاثية الأبعاد</h2>
-        <p>نسخة مبنية لقطةً لقطة على فيديوهات العمادة وصورها: الحديقة والممر المسقّف، والمدخل والاستعلامات، وشُعب الطابق الأرضي، والدرج على يمين الداخل، ثم بهو الشؤون الإدارية والمالية ومكتب العميد وقاعة مجلس الكلية في الطابق الأول. اضغط على أي غرفة في الطابق لتدخلها وتلتفت حولك 360 درجة.</p>
+        <p>نسخة مبنية لقطةً لقطة على فيديوهات العمادة وصورها: الحديقة والممر المسقّف، والمدخل والاستعلامات، وشُعب الطابق الأرضي، والدرج على يمين الداخل، ثم بهو الشؤون الإدارية والمالية ومكتب العميد وقاعة مجلس الكلية في الطابق الأول. امشِ في الطابقين، أو اعرض أي طابق من الأعلى واضغط على غرفة لتدخلها.</p>
       </div>
     </div>
-    <div class="rl" id="rl-deanery"></div>
-    <div class="rl-walk"><h3>امشِ داخل النموذج</h3><p>النموذج الذي تتحرك فيه بنفسك، بشكل أبسط من الصور أعلاه، وفيه كل الغرف.</p></div>
     <div class="tour-stage dn-stage" id="dn-stage">
       <canvas id="dn-canvas" aria-label="جولة ثلاثية الأبعاد في عمادة كلية التربية للعلوم الصرفة"></canvas>
       <div class="dn-labels" id="dn-labels"></div>
@@ -789,7 +784,7 @@
       <div>
         <h2>المختبر الافتراضي: تجارب المعالجة والتلوث 3D</h2>
         <p>نفّذ التجربة العملية خطوة بخطوة في مختبر ثلاثي الأبعاد: اختر الأداة الصحيحة من الصينية وشاهد ما يحدث داخل الزجاجيات. كل نتيجة تظهر في الدفتر مأخوذة من بحث منشور، ومصدرها مذكور في نهاية التجربة.</p>
-        <a class="btn btn-sm u-mt8" href="#campus" data-real="campus:g-env"><svg aria-hidden="true"><use href="#i-building"/></svg>ادخل مختبر البيئة والتلوث 360</a>
+        <a class="btn btn-sm u-mt8" href="#campus"><svg aria-hidden="true"><use href="#i-building"/></svg>امشِ داخل مختبرات القسم</a>
       </div>
     </div>
     <div class="lb-picker" id="lb-picker" role="group" aria-label="اختر التجربة"></div>
@@ -1763,10 +1758,11 @@
 <script src="js/river3d.js"></script>
 <script src="js/micro3d.js"></script>
 <script src="js/molecules3d.js"></script>
+<script src="js/baked-data.js"></script>
+<script src="js/baked.js"></script>
 <script src="js/campus3d.js"></script>
 <script src="js/deanery3d.js"></script>
-<script src="js/real-data.js"></script>
-<script src="js/real.js"></script>
+
 <script src="js/chat.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/ocrtable.js"></script>

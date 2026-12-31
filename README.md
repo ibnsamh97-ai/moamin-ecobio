@@ -208,7 +208,7 @@ js/water.js         مختبر جودة المياه
 js/river3d.js       محاكاة نهر دجلة
 js/micro3d.js       العالم المجهري
 js/molecules3d.js   مكتبة الملوثات
-js/real.js          خريطة الطوابق المرندرة وصور 360 (بياناتها js/real-data.js مولّدة من Blender، وصورها assets/real)
+js/baked.js         ضوء Blender المخبوز على الجولتين (بياناته js/baked-data.js، وملفاته assets/real، ومولّده tools/blender)
 js/campus3d.js      جولة ثلاثية الأبعاد في قسم علوم الحياة
 js/chat.js          المساعد الذكي
 js/landmask.js      قناع اليابسة للكرة الأرضية

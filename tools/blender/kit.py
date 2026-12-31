@@ -2,6 +2,7 @@ import bpy,math,random,re,sys,json,os
 from mathutils import Vector,Matrix
 import warnings; warnings.filterwarnings('ignore')
 REP={}
+FAST=os.environ.get('FAST')=='1'
 def capture():
     for m in bpy.data.materials:
         im=[n.image for n in m.node_tree.nodes if n.type=='TEX_IMAGE' and n.image]; mp=[n for n in m.node_tree.nodes if n.type=='MAPPING']
@@ -51,10 +52,12 @@ class G:
         x=s.n('ShaderNodeTexBrick',offset=off,offset_frequency=2,squash=1); s.l(v,x.inputs['Vector']); x.inputs['Scale'].default_value=1; x.inputs['Brick Width'].default_value=w; x.inputs['Row Height'].default_value=h; x.inputs['Mortar Size'].default_value=mort; x.inputs['Mortar Smooth'].default_value=smooth
         x.inputs['Color1'].default_value=(0,0,0,1); x.inputs['Color2'].default_value=(1,1,1,1); x.inputs['Mortar'].default_value=(.5,.5,.5,1); return x
     def bump(s,h,dist=.002,st=1.,nrm=None):
+        if FAST: return s.n('ShaderNodeNewGeometry').outputs['Normal']
         x=s.n('ShaderNodeBump'); s.l(h,x.inputs['Height']); x.inputs['Distance'].default_value=dist; x.inputs['Strength'].default_value=st
         if nrm is not None: s.l(nrm,x.inputs['Normal'])
         return x.outputs[0]
     def bevel(s,r=.004):
+        if FAST: return s.n('ShaderNodeNewGeometry').outputs['Normal']
         x=s.n('ShaderNodeBevel',samples=3); x.inputs['Radius'].default_value=r; return x.outputs[0]
     def img(s,im,v=None,ext='REPEAT'):
         if v is None and im.name in REP:
@@ -159,9 +162,13 @@ def newmat(name,f,*a,**k):
     m=bpy.data.materials.get(name) or bpy.data.materials.new(name); f(m,*a,**k); return m
 
 # ---------------- نبات ----------------
+WEB=os.environ.get('WEB')=='1'
 def tree_mesh(name,seed,h=5.5,spread=2.4,leaves=9000,ls=.085,kind='round'):
+    if WEB: leaves=int(leaves*(.24 if leaves>3000 else .4)); ls*=1.85 if leaves>1500 else 1.5
     R=random.Random(seed); V=[];F=[];MI=[]; tips=[]
     def tube(a,b,r0,r1,n=7):
+        if WEB: n=max(3,n//2+1)
+        if WEB and r0<.0075 and kind=='round': return
         d=(b-a).normalized(); u=d.orthogonal().normalized(); w=d.cross(u); i=len(V)
         for c,r in((a,r0),(b,r1)):
             for k in range(n): t=2*math.pi*k/n; V.append(c+u*math.cos(t)*r+w*math.sin(t)*r)

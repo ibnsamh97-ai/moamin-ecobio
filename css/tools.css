@@ -954,3 +954,8 @@
 .ps-img img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
 @media (max-width: 900px) { .ps-grid { grid-template-columns: minmax(0, 1fr); } }
 .ps-grid > div { min-width: 0; }
+
+/* تحميل الإضاءة المخبوزة في الجولات */
+.bk-load { position: absolute; inset: auto auto 14px 50%; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 12px; background: rgba(4, 16, 20, .86); color: #eef8f7; font-size: .84rem; white-space: nowrap; pointer-events: none; }
+.bk-load i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: bkspin .8s linear infinite; }
+@keyframes bkspin { to { transform: rotate(1turn); } }

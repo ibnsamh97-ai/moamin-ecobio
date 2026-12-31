@@ -2215,6 +2215,7 @@
     materials(); materials2(); instances();
     shell(); roomWindows(); doors(); lobby(); upperHall(); ROOMS.forEach(furnish); outdoors();
     flushBatches(); flushInst(); regions();
+    if (ECO.baked) ECO.baked.apply("deanery", { st, scene, layers: LAYERS, stage: stageEl });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => TEXJOBS.forEach(j => j()));
     ECO._deaneryBuildMs = Math.round(performance.now() - t0);
     U.$("#dn-joy").hidden = !coarse;
